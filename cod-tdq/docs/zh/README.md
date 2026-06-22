@@ -59,11 +59,11 @@ assets/
     └── escnet/our.pt
 ```
 
-下载链接暂未发布：
+下载链接：
 
-- 数据集：[Coming Soon]
-- FP32 权重：[Coming Soon]
-- 量化权重：[Coming Soon]
+- 数据集：[Hugging Face Dataset: cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod)
+- FP32 权重：[Hugging Face Model: cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
+- 量化权重：[Hugging Face Model: cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
 
 推荐托管方式：Hugging Face、Google Drive、百度网盘；小体积权重也可使用 GitHub Release。
 
@@ -141,4 +141,24 @@ bash scripts/run_infer.sh --backbone escnet --dry-run
 - 新 backbone：添加到 `model_sources/<name>/`。
 - 新模型量化入口：添加到 `quantization/<name>/` 和 `scripts/`。
 - 项目主页：编辑 `docs/index.html`。
-- 中文论文、数据集和权重链接：发布后更新根 README 与本文件。
+- ECCV 官方页和中文论文链接：发布后更新根 README 与本文件。
+
+## 引用
+
+在 ECCV proceedings 页面发布前，请引用 arXiv 版本：
+
+```bibtex
+@article{li2026codtdq,
+  title={When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization},
+  author={Li, Tianqi and Fang, Wenyu and He, Xin and Geng, Xue and Cheng, Xu and Liu, Yun},
+  journal={arXiv preprint arXiv:2604.16855},
+  year={2026},
+  eprint={2604.16855},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV}
+}
+```
+
+## 联系方式
+
+COD-TDQ 相关问题请联系：[litianqi12](https://github.com/litianqi12)（3021210579@qq.com）。

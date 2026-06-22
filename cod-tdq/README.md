@@ -6,13 +6,13 @@ COD-TDQ is a post-training quantization toolkit for camouflaged object detection
 
 ## Links
 
-- arXiv: [Coming Soon]
+- arXiv: [arXiv:2604.16855](https://arxiv.org/abs/2604.16855) ([PDF](https://arxiv.org/pdf/2604.16855))
 - ECCV official page: [Coming Soon]
 - Chinese paper: [Coming Soon]
 - Chinese GitHub docs: [docs/zh/README.md](./docs/zh/README.md)
 - Project page / UI: [docs/index.html](./docs/index.html)
-- Datasets: [Coming Soon]
-- Model weights: [Coming Soon]
+- Datasets: [cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod)
+- Model weights: [cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
 
 ## Open-Source Scope
 
@@ -92,7 +92,12 @@ Recommended hosting:
 - Datasets: Hugging Face Dataset, Google Drive, or Baidu Netdisk.
 - Model weights: Hugging Face Hub, Google Drive, Baidu Netdisk, or GitHub Release if the files are small enough.
 
-Current links: [Coming Soon].
+Current links:
+
+| Resource | Link | Notes |
+| --- | --- | --- |
+| COD datasets | [Hugging Face Dataset: cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod) | TrainValDataset plus CHAMELEON, CAMO, COD10K and NC4K test sets. |
+| Model weights | [Hugging Face Model: cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq) | CFRN/ESCNet FP32 checkpoints and COD-TDQ quantized checkpoints. |
 
 ## Quantization
 
@@ -179,11 +184,20 @@ Use the non-dry-run commands after datasets and weights are prepared.
 
 ## Citation
 
+Until the ECCV proceedings page is available, please cite the arXiv version:
+
 ```bibtex
-@inproceedings{codtdq2026,
+@article{li2026codtdq,
   title={When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization},
-  author={Coming Soon},
-  booktitle={ECCV},
-  year={2026}
+  author={Li, Tianqi and Fang, Wenyu and He, Xin and Geng, Xue and Cheng, Xu and Liu, Yun},
+  journal={arXiv preprint arXiv:2604.16855},
+  year={2026},
+  eprint={2604.16855},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV}
 }
 ```
+
+## Contact
+
+For COD-TDQ questions, contact [litianqi12](https://github.com/litianqi12) (<3021210579@qq.com>).

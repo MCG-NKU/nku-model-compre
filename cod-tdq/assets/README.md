@@ -17,4 +17,23 @@ assets/
     └── escnet/our.pt
 ```
 
-Download links: [Coming Soon].
+Download links:
+
+- Datasets: [Hugging Face Dataset: cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod)
+- Model weights: [Hugging Face Model: cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
+
+The dataset repository is organized as `Dataset/TrainValDataset` and
+`Dataset/TestDataset`. Move or symlink those directories into
+`assets/datasets/cod/`.
+
+The model repository contains:
+
+```text
+cfrn/fp32/Net_epoch_best.pth
+cfrn/cod-tdq/our.pth
+escnet/fp32/epoch_120.pth
+escnet/cod-tdq/our.pt
+```
+
+Place them under the expected local layout shown above before running the
+quantization or inference scripts.
