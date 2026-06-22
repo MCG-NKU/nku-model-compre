@@ -99,6 +99,36 @@ Current links:
 | COD datasets | [Hugging Face Dataset: cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod) | TrainValDataset plus CHAMELEON, CAMO, COD10K and NC4K test sets. |
 | Model weights | [Hugging Face Model: cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq) | CFRN/ESCNet FP32 checkpoints and COD-TDQ quantized checkpoints. |
 
+The model repository separates default release checkpoints from ablation
+checkpoints:
+
+```text
+cfrn/fp32/Net_epoch_best.pth
+cfrn/cod-tdq/our.pth
+escnet/fp32/epoch_120.pth
+escnet/cod-tdq/our.pt
+ablation/
+├── cfrn/{cfrn_per_tensor_tuned.pth,cfrn_dstg_only_tuned.pth,cfrn_dcrp_only_tuned.pth}
+├── escnet/{escnet_per_tensor_tuned.pt,escnet_dstg_only_tuned.pt,escnet_dcrp_only_tuned.pt}
+├── reports/{final_manifest.json,final_results.md}
+└── SHA256SUMS
+```
+
+The `ablation/` checkpoints are tuned PTQ candidates from the full NC4K
+ablation reproduction run. They are provided for analysis and should not replace
+the default COD-TDQ checkpoints in normal inference examples.
+
+NC4K ablation summary:
+
+| Model | Variant | Target S | Achieved S | wF | Em | maxF | MAE |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CFRN | Per-tensor | 0.4120 | 0.4065 | 0.0925 | 0.5126 | 0.1847 | 0.2093 |
+| CFRN | DSTG only | 0.4580 | 0.4510 | 0.1803 | 0.5322 | 0.2406 | 0.2700 |
+| CFRN | DCRP only | 0.4330 | 0.4353 | 0.1737 | 0.5042 | 0.2277 | 0.3065 |
+| ESCNet | Per-tensor | 0.5810 | 0.5966 | 0.3775 | 0.5477 | 0.4481 | 0.1110 |
+| ESCNet | DSTG only | 0.6080 | 0.6170 | 0.4157 | 0.5790 | 0.4883 | 0.1055 |
+| ESCNet | DCRP only | 0.7630 | 0.7708 | 0.6839 | 0.8053 | 0.7436 | 0.0621 |
+
 ## Quantization
 
 CFRN:

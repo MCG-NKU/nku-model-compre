@@ -65,6 +65,35 @@ assets/
 - FP32 权重：[Hugging Face Model: cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
 - 量化权重：[Hugging Face Model: cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
 
+模型权重仓库中，默认发布权重和消融权重分开放置：
+
+```text
+cfrn/fp32/Net_epoch_best.pth
+cfrn/cod-tdq/our.pth
+escnet/fp32/epoch_120.pth
+escnet/cod-tdq/our.pt
+ablation/
+├── cfrn/{cfrn_per_tensor_tuned.pth,cfrn_dstg_only_tuned.pth,cfrn_dcrp_only_tuned.pth}
+├── escnet/{escnet_per_tensor_tuned.pt,escnet_dstg_only_tuned.pt,escnet_dcrp_only_tuned.pt}
+├── reports/{final_manifest.json,final_results.md}
+└── SHA256SUMS
+```
+
+`ablation/` 下的 checkpoint 来自完整 NC4K 消融复现实验，只用于分析
+per-tensor、DSTG-only 和 DCRP-only 变体，不建议替换普通推理示例中的默认
+COD-TDQ checkpoint。
+
+NC4K 消融结果摘要：
+
+| 模型 | 变体 | Target S | Achieved S | wF | Em | maxF | MAE |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CFRN | Per-tensor | 0.4120 | 0.4065 | 0.0925 | 0.5126 | 0.1847 | 0.2093 |
+| CFRN | DSTG only | 0.4580 | 0.4510 | 0.1803 | 0.5322 | 0.2406 | 0.2700 |
+| CFRN | DCRP only | 0.4330 | 0.4353 | 0.1737 | 0.5042 | 0.2277 | 0.3065 |
+| ESCNet | Per-tensor | 0.5810 | 0.5966 | 0.3775 | 0.5477 | 0.4481 | 0.1110 |
+| ESCNet | DSTG only | 0.6080 | 0.6170 | 0.4157 | 0.5790 | 0.4883 | 0.1055 |
+| ESCNet | DCRP only | 0.7630 | 0.7708 | 0.6839 | 0.8053 | 0.7436 | 0.0621 |
+
 推荐托管方式：Hugging Face、Google Drive、百度网盘；小体积权重也可使用 GitHub Release。
 
 ## 量化命令
