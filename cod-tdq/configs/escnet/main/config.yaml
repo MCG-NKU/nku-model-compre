@@ -1,0 +1,43 @@
+# config.yaml
+
+# Training Parameters
+batch_size: 16
+batch_size_valid: 16
+epochs: 120
+lr: 0.000075
+weight_decay: 0.00015
+rand_seed: 42
+precisionHigh: true
+
+# Dataset Configuration
+train_dir: assets/datasets/cod/TrainValDataset
+test_dir: assets/datasets/cod/TestDataset/CHAMELEON
+load_all: false
+
+# Model Configuration
+backbone: pvt_v2_b5
+img_size: 416
+lateral_channels: [512, 320, 128, 64]
+resume: ""
+compile: false
+
+# Multi-GPU Settings
+device_ids: [0]
+multi_GPU: False
+
+# Save Settings
+save_model_dir: checkpoints
+name: escnet
+save_last: 30
+save_step: 3
+
+# Data Augmentation
+preproc_methods:
+  - flip
+  - rotate
+  - pepper
+  - crop
+
+# System
+num_workers: 16
+test_set: assets/datasets/cod/TestDataset/CHAMELEON

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.so
+.DS_Store
+.idea/
+.vscode/
+
+cod-tdq/assets/*
+!cod-tdq/assets/README.md
+cod-tdq/artifacts/
+cod-tdq/checkpoints/
+cod-tdq/outputs/
+cod-tdq/runs/
+cod-tdq/*.pth
+cod-tdq/*.pt
+cod-tdq/*.onnx

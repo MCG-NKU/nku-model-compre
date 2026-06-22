@@ -1,0 +1,15 @@
+torch>=2.0
+torchvision>=0.15
+numpy
+opencv-python
+Pillow
+tqdm
+PyYAML
+yacs
+pydantic
+timm
+einops
+scipy
+kornia
+py_sod_metrics
+prettytable

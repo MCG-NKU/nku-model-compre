@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COD-TDQ</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18202a;
+      --muted: #5d6978;
+      --line: #d9dee7;
+      --accent: #0f7b6c;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 56px 24px;
+    }
+    header {
+      padding: 44px 0 34px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(34px, 6vw, 64px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 20px;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+    .links a {
+      color: var(--accent);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 13px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    section {
+      padding: 30px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+    code {
+      background: #edf1f4;
+      border-radius: 5px;
+      padding: 2px 5px;
+    }
+    pre {
+      overflow: auto;
+      background: #18202a;
+      color: #eef4f3;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    footer {
+      padding: 28px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>COD-TDQ</h1>
+      <p class="subtitle">Token-Group Dual-Constraint Activation Quantization for W4A4 camouflaged object detection.</p>
+      <nav class="links" aria-label="Project links">
+        <a href="../README.md">Code</a>
+        <a href="zh/README.md">中文文档</a>
+        <a href="#">arXiv Coming Soon</a>
+        <a href="#">ECCV Coming Soon</a>
+        <a href="#">Weights Coming Soon</a>
+      </nav>
+    </header>
+
+    <section>
+      <h2>Scope</h2>
+      <p>This page is a lightweight placeholder for the ECCV 2026 COD-TDQ project page. The current release includes CFRN, ESCNet, and the core COD-TDQ quantization implementation.</p>
+    </section>
+
+    <section>
+      <h2>Quick Commands</h2>
+      <pre><code>bash scripts/run_quant.sh --backbone cfrn --mode w4a4
+bash scripts/run_infer.sh --backbone cfrn</code></pre>
+    </section>
+
+    <section>
+      <h2>Resources</h2>
+      <p>Paper, datasets, checkpoints, and additional demos will be linked here after release.</p>
+    </section>
+
+    <footer>
+      MCG-NKU · Media Computing Lab, Nankai University
+    </footer>
+  </main>
+</body>
+</html>

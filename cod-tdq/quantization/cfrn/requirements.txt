@@ -1,0 +1,6 @@
+opencv-python
+tqdm
+py_sod_metrics
+# optional
+thop
+fvcore
