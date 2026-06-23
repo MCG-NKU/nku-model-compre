@@ -214,7 +214,7 @@ Use the non-dry-run commands after datasets and weights are prepared.
 
 ## Citation
 
-Until the ECCV proceedings page is available, please cite the arXiv version:
+If this project benefits your work, please consider citing the paper:
 
 ```bibtex
 @inproceedings{li2026codtdq,
