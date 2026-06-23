@@ -6,7 +6,7 @@ This repository collects open-source projects on neural network compression, qua
 
 ## Projects
 
-| Folders | Papers | Venues |
+| Folders | Publications | Venues |
 | --- | --- | --- |
 | [cod-tdq](./cod-tdq) | [When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization](https://arxiv.org/abs/2604.16855) | ECCV 2026 |
 
