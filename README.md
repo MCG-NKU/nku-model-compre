@@ -22,7 +22,7 @@ Official repository for model compression research projects from the Media Compu
 - Datasets: [cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod)
 - Model weights: [cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
 
-## Citation
+## Citations
 
 Until the ECCV proceedings page is available, please cite the arXiv version:
 
@@ -40,6 +40,6 @@ Until the ECCV proceedings page is available, please cite the arXiv version:
 
 ## Maintainers
 
-This repository is maintained by MCG-NKU. New model compression projects will be added as independent subdirectories.
+This repository is maintained by the Media Computing Lab, Nankai University. New model compression projects will be added as independent subdirectories.
 
 COD-TDQ contact: [litianqi12](https://github.com/litianqi12) (<3021210579@qq.com>).
