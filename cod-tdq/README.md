@@ -6,11 +6,11 @@ COD-TDQ is a post-training quantization toolkit for camouflaged object detection
 
 ## Links
 
+- Project page / UI: [docs/index.html](./docs/index.html)
 - arXiv: [arXiv:2604.16855](https://arxiv.org/abs/2604.16855) ([PDF](https://arxiv.org/pdf/2604.16855))
 - ECCV official page: [Coming Soon]
 - Chinese paper: [Coming Soon]
 - Chinese GitHub docs: [docs/zh/README.md](./docs/zh/README.md)
-- Project page / UI: [docs/index.html](./docs/index.html)
 - Datasets: [cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod)
 - Model weights: [cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
 
@@ -217,14 +217,11 @@ Use the non-dry-run commands after datasets and weights are prepared.
 Until the ECCV proceedings page is available, please cite the arXiv version:
 
 ```bibtex
-@article{li2026codtdq,
+@inproceedings{li2026codtdq,
   title={When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization},
   author={Li, Tianqi and Fang, Wenyu and He, Xin and Geng, Xue and Cheng, Xu and Liu, Yun},
-  journal={arXiv preprint arXiv:2604.16855},
-  year={2026},
-  eprint={2604.16855},
-  archivePrefix={arXiv},
-  primaryClass={cs.CV}
+  booktitle={Proceedings of the European Conference on Computer Vision},
+  year={2026}
 }
 ```
 
