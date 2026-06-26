@@ -21,12 +21,14 @@ Included:
 - CFRN/CFRNet backbone code needed by quantization and inference.
 - ESCNet backbone code needed by quantization and inference.
 - COD-TDQ core implementation: QDQ layers, DSTG token-group activation quantization, DCRP joint constraints, calibration helpers, quantization export, and inference.
+- CFRN real-quantized Triton inference operators for the released W4A4 path.
 
 Not included:
 
 - Comparison-method experiment code.
 - Ablation experiment code.
 - Parameter-analysis, statistics, visualization, rebuttal, benchmark, and auxiliary scripts.
+- ESCNet Triton operators and native int4/CUTLASS prototype experiments.
 - Large datasets, FP32 checkpoints, and quantized weights.
 
 ## Directory
@@ -129,6 +131,27 @@ NC4K ablation summary:
 | ESCNet | DSTG only | 0.6080 | 0.6170 | 0.4157 | 0.5790 | 0.4883 | 0.1055 |
 | ESCNet | DCRP only | 0.7630 | 0.7708 | 0.6839 | 0.8053 | 0.7436 | 0.0621 |
 
+## CFRN Real-Quantized Triton Operators
+
+The public release includes the CFRN real-quantized Triton inference path only:
+
+- `quantization/cfrn/quantlib/triton_kernels.py`
+- `quantization/cfrn/quantlib/triton_qmodules.py`
+
+This path replaces CFRN `QuantLinear` and supported 1x1 `QuantConv2d` modules
+with Triton integer GEMM kernels after loading a quantized checkpoint. It keeps
+non-supported layers on the existing cached/fallback path and does not publish
+ESCNet Triton or native int4 prototype code.
+
+Install Triton separately when using this path:
+
+```bash
+python -m pip install triton
+```
+
+The recovered CFRN runtime table used for the public operator release is in
+[`docs/RECOVERED_CFRN_RUNTIME_TABLE.md`](./docs/RECOVERED_CFRN_RUNTIME_TABLE.md).
+
 ## Quantization
 
 CFRN:
@@ -193,6 +216,7 @@ The release was checked with syntax compilation, Python entrypoint import checks
 
 ```bash
 python -m compileall -q model_sources quantization
+python -m py_compile quantization/cfrn/quantlib/triton_kernels.py quantization/cfrn/quantlib/triton_qmodules.py
 python quantization/cfrn/tools/quantize_cfrn.py --help
 python quantization/cfrn/tools/infer_cfrn.py --help
 python quantization/escnet/scripts/quantize_escnet.py --help

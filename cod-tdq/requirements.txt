@@ -11,5 +11,5 @@ timm
 einops
 scipy
 kornia
-py_sod_metrics
+pysodmetrics
 prettytable

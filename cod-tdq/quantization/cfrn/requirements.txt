@@ -1,6 +1,6 @@
 opencv-python
 tqdm
-py_sod_metrics
+pysodmetrics
 # optional
 thop
 fvcore
