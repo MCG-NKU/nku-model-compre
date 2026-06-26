@@ -12,6 +12,7 @@ usage() {
   cat <<'USAGE'
 Usage:
   bash scripts/run_infer.sh --backbone cfrn [--dry-run] [extra args]
+  bash scripts/run_infer.sh --backbone cfrn --triton [--dry-run] [extra args]
   bash scripts/run_infer.sh --backbone escnet [--dry-run] [extra args]
 
 Common environment overrides:

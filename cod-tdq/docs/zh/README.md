@@ -100,7 +100,16 @@ ablation/
 python -m pip install triton
 ```
 
-CFRN runtime 表格记录在 `docs/RECOVERED_CFRN_RUNTIME_TABLE.md`。
+启用 CFRN Triton 真实量化路径：
+
+```bash
+CFRN_QUANT_CKPT=assets/quantized_models/cfrn/our.pth \
+COD_TEST_ROOT=assets/datasets/cod/TestDataset/CHAMELEON \
+PRED_DIR=artifacts/preds/cfrn_codtdq_triton_CHAMELEON \
+bash scripts/run_infer.sh --backbone cfrn --triton
+```
+
+`--triton` 需要 CUDA GPU 和 CFRN 量化 checkpoint；FP32 推理和 ESCNet 推理不使用该开关。
 
 ## 🚀 量化命令
 
@@ -162,6 +171,7 @@ python -m compileall -q model_sources quantization
 python -m py_compile quantization/cfrn/quantlib/triton_kernels.py quantization/cfrn/quantlib/triton_qmodules.py
 python quantization/cfrn/tools/quantize_cfrn.py --help
 python quantization/cfrn/tools/infer_cfrn.py --help
+bash scripts/run_infer.sh --backbone cfrn --triton --dry-run
 python quantization/escnet/scripts/quantize_escnet.py --help
 python quantization/escnet/scripts/infer_quant_escnet.py --help
 bash scripts/run_quant.sh --backbone cfrn --mode w4a4 --dry-run

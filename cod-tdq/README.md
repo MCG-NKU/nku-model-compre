@@ -129,8 +129,17 @@ Install Triton separately when using this path:
 python -m pip install triton
 ```
 
-The recovered CFRN runtime table used for the public operator release is in
-[`docs/RECOVERED_CFRN_RUNTIME_TABLE.md`](./docs/RECOVERED_CFRN_RUNTIME_TABLE.md).
+Enable the Triton path during CFRN quantized inference with:
+
+```bash
+CFRN_QUANT_CKPT=assets/quantized_models/cfrn/our.pth \
+COD_TEST_ROOT=assets/datasets/cod/TestDataset/CHAMELEON \
+PRED_DIR=artifacts/preds/cfrn_codtdq_triton_CHAMELEON \
+bash scripts/run_infer.sh --backbone cfrn --triton
+```
+
+The `--triton` flag requires a CUDA GPU and a CFRN quantized checkpoint. It is
+not used for FP32 inference or ESCNet inference.
 
 ## 🚀 Quantization
 
@@ -199,6 +208,7 @@ python -m compileall -q model_sources quantization
 python -m py_compile quantization/cfrn/quantlib/triton_kernels.py quantization/cfrn/quantlib/triton_qmodules.py
 python quantization/cfrn/tools/quantize_cfrn.py --help
 python quantization/cfrn/tools/infer_cfrn.py --help
+bash scripts/run_infer.sh --backbone cfrn --triton --dry-run
 python quantization/escnet/scripts/quantize_escnet.py --help
 python quantization/escnet/scripts/infer_quant_escnet.py --help
 bash scripts/run_quant.sh --backbone cfrn --mode w4a4 --dry-run

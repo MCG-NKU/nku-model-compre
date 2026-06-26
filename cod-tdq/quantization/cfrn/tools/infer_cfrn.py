@@ -57,6 +57,18 @@ def parse_args():
     p.add_argument("--quant_ckpt", type=str, default=None, help="Quant checkpoint from quantize_cfrn.py")
     p.add_argument("--save_dir", type=str, default=None, help="where to save predicted PNGs")
     p.add_argument("--gpu", type=int, default=0)
+    p.add_argument(
+        "--triton",
+        action="store_true",
+        help="Enable CFRN real-quantized Triton kernels for supported QuantLinear and 1x1 QuantConv2d modules.",
+    )
+    p.add_argument(
+        "--triton-out-dtype",
+        type=str,
+        default="fp16",
+        choices=["fp16", "fp32"],
+        help="Output dtype used by the Triton quantized GEMM kernels.",
+    )
     return p.parse_args()
 
 
@@ -80,8 +92,24 @@ def main():
 
     if opt.quant_ckpt is not None:
         model = rebuild_quant_model_from_checkpoint(model, opt.quant_ckpt, device)
+        if opt.triton:
+            if device.type != "cuda":
+                raise RuntimeError("--triton requires CUDA. Use GPU inference or omit --triton.")
+            from quantlib.triton_qmodules import (  # noqa: WPS433
+                TRITON_AVAILABLE,
+                convert_to_triton_accel,
+                prepare_real_quant_buffers_for_inference,
+            )
+
+            if not TRITON_AVAILABLE:
+                raise RuntimeError("Triton is not available. Install it with `python -m pip install triton`.")
+            out_dtype = torch.float16 if opt.triton_out_dtype == "fp16" else torch.float32
+            convert_to_triton_accel(model, out_dtype=out_dtype, verbose=True)
+            print("[TritonAccel] buffer_prepare:", prepare_real_quant_buffers_for_inference(model))
         tag = os.path.splitext(os.path.basename(opt.quant_ckpt))[0]
     else:
+        if opt.triton:
+            raise ValueError("--triton requires --quant_ckpt; FP32 checkpoints do not use quantized Triton kernels.")
         missing, unexpected = load_state_dict_flexible(model, opt.ckpt, device)
         print(f"[Load FP32] missing={len(missing)} unexpected={len(unexpected)}")
         tag = os.path.splitext(os.path.basename(opt.ckpt))[0]

@@ -4,11 +4,9 @@ Official repository for model compression research projects from the Media Compu
 
 This repository collects open-source projects on neural network compression, quantization, pruning, efficient inference, and deployment-oriented model optimization from MCG-NKU.
 
-## 📦 Repository Notes / 仓库说明
+## 📦 Repository Notes
 
 This is a code-first collection. Each project keeps source code and lightweight docs in GitHub, while datasets and model checkpoints are linked from the corresponding project page.
-
-本仓库主要发布代码和轻量文档；数据集、模型权重等大文件在各项目页面中单独给出下载链接。
 
 ## 🚀 Projects
 

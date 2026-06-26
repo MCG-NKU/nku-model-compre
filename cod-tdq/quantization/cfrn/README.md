@@ -37,9 +37,16 @@ by the W4A4 inference path:
 - `quantlib/triton_qmodules.py`: module replacement wrappers and buffer
   preparation helpers.
 
-After rebuilding a CFRN quantized checkpoint, call `convert_to_triton_accel` and
-`prepare_real_quant_buffers_for_inference` from `quantlib.triton_qmodules`.
-Install Triton separately with `python -m pip install triton`.
+Install Triton separately with `python -m pip install triton`, then enable the
+CFRN real-quantized path with:
 
-The corresponding recovered runtime table is documented in
-`docs/RECOVERED_CFRN_RUNTIME_TABLE.md`.
+```bash
+CFRN_QUANT_CKPT=assets/quantized_models/cfrn/our.pth \
+COD_TEST_ROOT=assets/datasets/cod/TestDataset/CHAMELEON \
+PRED_DIR=artifacts/preds/cfrn_codtdq_triton_CHAMELEON \
+bash scripts/run_infer.sh --backbone cfrn --triton
+```
+
+The script rebuilds the quantized CFRN checkpoint, calls
+`convert_to_triton_accel`, and prepares fp32 scale/bias buffers through
+`prepare_real_quant_buffers_for_inference`.
