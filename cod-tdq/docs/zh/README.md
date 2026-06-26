@@ -1,18 +1,20 @@
-# COD-TDQ 中文文档
+# COD-TDQ 中文文档 🧊
 
 本文档对应论文 **When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization**，论文已被 ECCV 2026 接收。
 
-## 项目功能
+## 📦 仓库说明
 
-COD-TDQ 面向伪装目标检测模型的训练后量化，当前开源版本支持：
+COD-TDQ 面向伪装目标检测模型的训练后量化。这个 GitHub 仓库主要用于发布可复现实验代码，数据集和大模型权重单独托管。
+
+当前代码包含：
 
 - CFRN/CFRNet 的 W8A8、W4A8、W4A4 量化导出与推理。
 - ESCNet 的 W8A8、W4A8、W4A4 量化导出与推理。
-- DSTG token-group 激活量化、DCRP 双约束裁剪、QDQ 模块重建。
+- DSTG token-group 激活量化、DCRP 双约束裁剪、QDQ 模块重建、校准和 checkpoint 导出。
+- CFRN W4A4 公开路径对应的真实量化 Triton 推理算子。
+- 常用量化和推理脚本封装。
 
-不包含对比实验、消融实验、参数分析、统计和可视化辅助代码。
-
-## 目录结构
+## 🗂️ 目录结构
 
 ```text
 cod-tdq/
@@ -26,7 +28,7 @@ cod-tdq/
 └── requirements.txt
 ```
 
-## 环境安装
+## ⚙️ 环境安装
 
 ```bash
 cd cod-tdq
@@ -42,7 +44,7 @@ python -m pip install -r requirements.txt
 python -m pip install -e .
 ```
 
-## 数据集与权重
+## 📁 数据集与权重
 
 大文件不提交到 GitHub。推荐放置结构：
 
@@ -79,24 +81,28 @@ ablation/
 └── SHA256SUMS
 ```
 
-`ablation/` 下的 checkpoint 来自完整 NC4K 消融复现实验，只用于分析
-per-tensor、DSTG-only 和 DCRP-only 变体，不建议替换普通推理示例中的默认
-COD-TDQ checkpoint。
-
-NC4K 消融结果摘要：
-
-| 模型 | 变体 | Target S | Achieved S | wF | Em | maxF | MAE |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| CFRN | Per-tensor | 0.4120 | 0.4065 | 0.0925 | 0.5126 | 0.1847 | 0.2093 |
-| CFRN | DSTG only | 0.4580 | 0.4510 | 0.1803 | 0.5322 | 0.2406 | 0.2700 |
-| CFRN | DCRP only | 0.4330 | 0.4353 | 0.1737 | 0.5042 | 0.2277 | 0.3065 |
-| ESCNet | Per-tensor | 0.5810 | 0.5966 | 0.3775 | 0.5477 | 0.4481 | 0.1110 |
-| ESCNet | DSTG only | 0.6080 | 0.6170 | 0.4157 | 0.5790 | 0.4883 | 0.1055 |
-| ESCNet | DCRP only | 0.7630 | 0.7708 | 0.6839 | 0.8053 | 0.7436 | 0.0621 |
+消融权重位于 Hugging Face model repository 的 `ablation/` 目录；普通推理示例默认使用 `cfrn/cod-tdq/our.pth` 和 `escnet/cod-tdq/our.pt`。
 
 推荐托管方式：Hugging Face、Google Drive、百度网盘；小体积权重也可使用 GitHub Release。
 
-## 量化命令
+## ⚡ CFRN 真实量化 Triton 算子
+
+当前公开仓库包含 CFRN 真实量化 Triton 推理路径：
+
+- `quantization/cfrn/quantlib/triton_kernels.py`
+- `quantization/cfrn/quantlib/triton_qmodules.py`
+
+该路径在加载 CFRN 量化 checkpoint 后，将支持的 `QuantLinear` 和 1x1 `QuantConv2d` 替换为 Triton integer GEMM 算子；其余不支持层继续使用现有 fallback/cached 路径。
+
+使用前请单独安装 Triton：
+
+```bash
+python -m pip install triton
+```
+
+CFRN runtime 表格记录在 `docs/RECOVERED_CFRN_RUNTIME_TABLE.md`。
+
+## 🚀 量化命令
 
 CFRN:
 
@@ -124,7 +130,7 @@ ESCNET_CALIB_DIR=assets/datasets/cod/TrainValDataset \
 bash scripts/run_quant.sh --backbone escnet --mode w4a4
 ```
 
-## 推理命令
+## 🔍 推理命令
 
 CFRN:
 
@@ -147,12 +153,13 @@ PRED_DIR=artifacts/preds/cfrn_codtdq_CHAMELEON \
 bash scripts/run_infer.sh --backbone cfrn
 ```
 
-## Smoke Test
+## ✅ Smoke Test
 
 无数据和权重时可先执行：
 
 ```bash
 python -m compileall -q model_sources quantization
+python -m py_compile quantization/cfrn/quantlib/triton_kernels.py quantization/cfrn/quantlib/triton_qmodules.py
 python quantization/cfrn/tools/quantize_cfrn.py --help
 python quantization/cfrn/tools/infer_cfrn.py --help
 python quantization/escnet/scripts/quantize_escnet.py --help
@@ -165,14 +172,14 @@ bash scripts/run_infer.sh --backbone escnet --dry-run
 
 本次开源整理已实际运行上述 smoke test。
 
-## 后续扩展入口
+## 🧩 后续扩展入口
 
 - 新 backbone：添加到 `model_sources/<name>/`。
 - 新模型量化入口：添加到 `quantization/<name>/` 和 `scripts/`。
 - 项目主页：编辑 `docs/index.html`。
 - ECCV 官方页和中文论文链接：发布后更新根 README 与本文件。
 
-## 引用
+## 📚 引用
 
 在 ECCV proceedings 页面发布前，请引用 arXiv 版本：
 
@@ -188,6 +195,6 @@ bash scripts/run_infer.sh --backbone escnet --dry-run
 }
 ```
 
-## 联系方式
+## 📬 联系方式
 
 COD-TDQ 相关问题请联系：[litianqi12](https://github.com/litianqi12)（3021210579@qq.com）。

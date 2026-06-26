@@ -4,13 +4,19 @@ Official repository for model compression research projects from the Media Compu
 
 This repository collects open-source projects on neural network compression, quantization, pruning, efficient inference, and deployment-oriented model optimization from MCG-NKU.
 
-## Projects
+## 📦 Repository Notes / 仓库说明
+
+This is a code-first collection. Each project keeps source code and lightweight docs in GitHub, while datasets and model checkpoints are linked from the corresponding project page.
+
+本仓库主要发布代码和轻量文档；数据集、模型权重等大文件在各项目页面中单独给出下载链接。
+
+## 🚀 Projects
 
 | Folders | Publications | Venues |
 | --- | --- | --- |
 | [cod-tdq](./cod-tdq) | [When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization](https://arxiv.org/abs/2604.16855) | ECCV 2026 |
 
-## Citations
+## 📚 Citations
 
 If this repository is helpful, please consider giving it a star. If this project benefits your work, please consider citing the corresponding paper.
 
@@ -23,7 +29,7 @@ If this repository is helpful, please consider giving it a star. If this project
 }
 ```
 
-## Maintainers
+## 📬 Maintainers
 
 This repository is maintained by the Media Computing Lab, Nankai University. New model compression projects will be added as independent subdirectories.
 

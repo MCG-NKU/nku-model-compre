@@ -1,10 +1,10 @@
-# COD-TDQ
+# COD-TDQ 🧊
 
 Official code for **When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization**.
 
-COD-TDQ is a post-training quantization toolkit for camouflaged object detection (COD). This open-source release keeps the CFRN and ESCNet backbones plus the core Token-Group Dual-Constraint Quantization implementation used for W4A4/W4A8/W8A8 quantization and inference.
+COD-TDQ is a post-training quantization toolkit for camouflaged object detection (COD). This repository is the code release for the paper: it keeps the CFRN and ESCNet backbones, quantization/inference scripts, and the core Token-Group Dual-Constraint Quantization implementation used for W4A4/W4A8/W8A8 experiments.
 
-## Links
+## 🔗 Links
 
 - Project page / UI: [docs/index.html](./docs/index.html)
 - arXiv: [arXiv:2604.16855](https://arxiv.org/abs/2604.16855) ([PDF](https://arxiv.org/pdf/2604.16855))
@@ -14,24 +14,18 @@ COD-TDQ is a post-training quantization toolkit for camouflaged object detection
 - Datasets: [cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod)
 - Model weights: [cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
 
-## Open-Source Scope
+## 📦 Repository Scope
 
-Included:
+This is a code-first repository. Large datasets and model checkpoints are hosted separately, while the GitHub tree focuses on reproducible source code and lightweight documentation.
 
-- CFRN/CFRNet backbone code needed by quantization and inference.
-- ESCNet backbone code needed by quantization and inference.
-- COD-TDQ core implementation: QDQ layers, DSTG token-group activation quantization, DCRP joint constraints, calibration helpers, quantization export, and inference.
+The release contains:
+
+- CFRN/CFRNet and ESCNet backbone code needed by quantization and inference.
+- COD-TDQ QDQ layers, DSTG token-group activation quantization, DCRP joint constraints, calibration helpers, checkpoint export, and inference tools.
 - CFRN real-quantized Triton inference operators for the released W4A4 path.
+- Small wrappers for common quantization and inference commands.
 
-Not included:
-
-- Comparison-method experiment code.
-- Ablation experiment code.
-- Parameter-analysis, statistics, visualization, rebuttal, benchmark, and auxiliary scripts.
-- ESCNet Triton operators and native int4/CUTLASS prototype experiments.
-- Large datasets, FP32 checkpoints, and quantized weights.
-
-## Directory
+## 🗂️ Directory
 
 ```text
 cod-tdq/
@@ -56,7 +50,7 @@ cod-tdq/
 └── setup.py
 ```
 
-## Installation
+## ⚙️ Installation
 
 ```bash
 cd cod-tdq
@@ -72,7 +66,7 @@ python -m pip install -r requirements.txt
 python -m pip install -e .
 ```
 
-## Datasets And Weights
+## 📁 Datasets And Weights
 
 Large files are intentionally excluded from Git. Put files under:
 
@@ -101,8 +95,7 @@ Current links:
 | COD datasets | [Hugging Face Dataset: cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod) | TrainValDataset plus CHAMELEON, CAMO, COD10K and NC4K test sets. |
 | Model weights | [Hugging Face Model: cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq) | CFRN/ESCNet FP32 checkpoints and COD-TDQ quantized checkpoints. |
 
-The model repository separates default release checkpoints from ablation
-checkpoints:
+The model repository separates default release checkpoints from ablation checkpoints:
 
 ```text
 cfrn/fp32/Net_epoch_best.pth
@@ -116,22 +109,9 @@ ablation/
 └── SHA256SUMS
 ```
 
-The `ablation/` checkpoints are tuned PTQ candidates from the full NC4K
-ablation reproduction run. They are provided for analysis and should not replace
-the default COD-TDQ checkpoints in normal inference examples.
+Ablation checkpoints are available under `ablation/` in the Hugging Face model repository. Default inference examples use `cfrn/cod-tdq/our.pth` and `escnet/cod-tdq/our.pt`.
 
-NC4K ablation summary:
-
-| Model | Variant | Target S | Achieved S | wF | Em | maxF | MAE |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| CFRN | Per-tensor | 0.4120 | 0.4065 | 0.0925 | 0.5126 | 0.1847 | 0.2093 |
-| CFRN | DSTG only | 0.4580 | 0.4510 | 0.1803 | 0.5322 | 0.2406 | 0.2700 |
-| CFRN | DCRP only | 0.4330 | 0.4353 | 0.1737 | 0.5042 | 0.2277 | 0.3065 |
-| ESCNet | Per-tensor | 0.5810 | 0.5966 | 0.3775 | 0.5477 | 0.4481 | 0.1110 |
-| ESCNet | DSTG only | 0.6080 | 0.6170 | 0.4157 | 0.5790 | 0.4883 | 0.1055 |
-| ESCNet | DCRP only | 0.7630 | 0.7708 | 0.6839 | 0.8053 | 0.7436 | 0.0621 |
-
-## CFRN Real-Quantized Triton Operators
+## ⚡ CFRN Real-Quantized Triton Operators
 
 The public release includes the CFRN real-quantized Triton inference path only:
 
@@ -152,7 +132,7 @@ python -m pip install triton
 The recovered CFRN runtime table used for the public operator release is in
 [`docs/RECOVERED_CFRN_RUNTIME_TABLE.md`](./docs/RECOVERED_CFRN_RUNTIME_TABLE.md).
 
-## Quantization
+## 🚀 Quantization
 
 CFRN:
 
@@ -180,7 +160,7 @@ ESCNET_CALIB_DIR=assets/datasets/cod/TrainValDataset \
 bash scripts/run_quant.sh --backbone escnet --mode w4a4
 ```
 
-## Inference
+## 🔍 Inference
 
 CFRN:
 
@@ -210,7 +190,7 @@ PRED_DIR=artifacts/preds/escnet_codtdq_CHAMELEON \
 bash scripts/run_infer.sh --backbone escnet
 ```
 
-## Smoke Test
+## ✅ Smoke Test
 
 The release was checked with syntax compilation, Python entrypoint import checks, and dry-run command execution:
 
@@ -229,14 +209,14 @@ bash scripts/run_infer.sh --backbone escnet --dry-run
 
 Use the non-dry-run commands after datasets and weights are prepared.
 
-## Extension Points
+## 🧩 Extension Points
 
 - Add a new COD backbone under `model_sources/<name>/`.
 - Add model-specific quantization tools under `quantization/<name>/`.
 - Reuse `quantization/escnet/quant/dstg_dcrp.py` and `quantization/cfrn/quantlib/qmodules.py` for token-group activation quantization.
 - Keep large files outside Git and document download links in this README.
 
-## Citation
+## 📚 Citation
 
 If this project benefits your work, please consider citing the paper:
 
@@ -249,6 +229,6 @@ If this project benefits your work, please consider citing the paper:
 }
 ```
 
-## Contact
+## 📬 Contact
 
 For COD-TDQ questions, contact [litianqi12](https://github.com/litianqi12) (<3021210579@qq.com>).
