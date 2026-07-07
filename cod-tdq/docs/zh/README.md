@@ -2,6 +2,8 @@
 
 本文档对应论文 **When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization**，论文已被 ECCV 2026 接收。
 
+中文论文：[PDF](./COD-TDQ-zh.pdf) / [TeX](./COD-TDQ-zh.tex)
+
 ## 📦 仓库说明
 
 COD-TDQ 面向伪装目标检测模型的训练后量化。这个 GitHub 仓库主要用于发布可复现实验代码，数据集和大模型权重单独托管。
@@ -187,7 +189,7 @@ bash scripts/run_infer.sh --backbone escnet --dry-run
 - 新 backbone：添加到 `model_sources/<name>/`。
 - 新模型量化入口：添加到 `quantization/<name>/` 和 `scripts/`。
 - 项目主页：编辑 `docs/index.html`。
-- ECCV 官方页和中文论文链接：发布后更新根 README 与本文件。
+- ECCV 官方页发布后更新根 README 与本文件。
 
 ## 📚 引用
 

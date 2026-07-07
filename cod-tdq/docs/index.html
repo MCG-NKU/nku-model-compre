@@ -71,6 +71,26 @@
       border-radius: 5px;
       padding: 2px 5px;
     }
+    .figure {
+      margin: 18px 0 24px;
+    }
+    .figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    .figure figcaption {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .highlights {
+      margin: 12px 0 0;
+      padding-left: 20px;
+    }
     pre {
       overflow: auto;
       background: #18202a;
@@ -94,15 +114,28 @@
         <a href="../README.md">Code</a>
         <a href="zh/README.md">中文文档</a>
         <a href="https://arxiv.org/abs/2604.16855">arXiv</a>
-        <a href="#">ECCV Coming Soon</a>
+        <a href="zh/COD-TDQ-zh.pdf">中文 PDF</a>
+        <a href="zh/COD-TDQ-zh.tex">中文 TeX</a>
         <a href="https://huggingface.co/datasets/cod-tdq/cod">Datasets</a>
         <a href="https://huggingface.co/cod-tdq/cod-tdq">Weights</a>
       </nav>
     </header>
 
     <section>
-      <h2>Scope</h2>
-      <p>This page is a lightweight placeholder for the ECCV 2026 COD-TDQ project page. The current release includes CFRN, ESCNet, and the core COD-TDQ quantization implementation.</p>
+      <h2>Overview</h2>
+      <figure class="figure">
+        <img src="assets/failure_machnism.png" alt="Failure mechanism of naive W4A4 COD quantization">
+        <figcaption>Naive W4A4 quantization can suppress weak COD activation cues and erase camouflaged targets.</figcaption>
+      </figure>
+      <figure class="figure">
+        <img src="assets/framework.png" alt="COD-TDQ framework">
+        <figcaption>COD-TDQ combines token-group activation quantization with dual constraints for practical low-bit COD inference.</figcaption>
+      </figure>
+      <ul class="highlights">
+        <li>Preserves fine-grained COD responses under W4A4 quantization.</li>
+        <li>Jointly controls target-sensitive clipping and activation range calibration.</li>
+        <li>Provides reproducible CFRN/ESCNet PTQ code, scripts, and released checkpoints.</li>
+      </ul>
     </section>
 
     <section>
@@ -113,7 +146,7 @@ bash scripts/run_infer.sh --backbone cfrn</code></pre>
 
     <section>
       <h2>Resources</h2>
-      <p>The arXiv paper is available as <a href="https://arxiv.org/abs/2604.16855">arXiv:2604.16855</a>. Datasets are hosted at <a href="https://huggingface.co/datasets/cod-tdq/cod">cod-tdq/cod</a>, and CFRN/ESCNet FP32 plus COD-TDQ checkpoints are hosted at <a href="https://huggingface.co/cod-tdq/cod-tdq">cod-tdq/cod-tdq</a>.</p>
+      <p>The arXiv paper is available as <a href="https://arxiv.org/abs/2604.16855">arXiv:2604.16855</a>. The Chinese version is available as <a href="zh/COD-TDQ-zh.pdf">PDF</a> and <a href="zh/COD-TDQ-zh.tex">TeX</a>. Datasets are hosted at <a href="https://huggingface.co/datasets/cod-tdq/cod">cod-tdq/cod</a>, and CFRN/ESCNet FP32 plus COD-TDQ checkpoints are hosted at <a href="https://huggingface.co/cod-tdq/cod-tdq">cod-tdq/cod-tdq</a>.</p>
     </section>
 
     <footer>

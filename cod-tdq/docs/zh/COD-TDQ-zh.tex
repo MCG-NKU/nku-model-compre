@@ -1,0 +1,819 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{CJKutf8}
+  \AtBeginDocument{\begin{CJK*}{UTF8}{gbsn}}
+  \AtEndDocument{\end{CJK*}}
+\else
+  \usepackage[UTF8,scheme=plain,fontset=fandol]{ctex}
+\fi
+
+\usepackage{eccv}
+
+\usepackage{eccvabbrv}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{placeins}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+
+\ifPDFTeX
+  \usepackage[accsupp]{axessibility}  % 改善无障碍 PDF 可读性。
+\fi
+
+
+% ---------------------------------------------------------------
+% Hyperref 宏包
+
+% 强烈建议使用 hyperref，尤其是在审稿版本中。
+% 仅在遇到严重问题时才禁用 hyperref。
+% 带 pagebackref 选项的 hyperref 便于审稿人查阅，但终版应禁用。
+%
+% 如果先注释后又取消注释 hyperref，请删除
+% main.aux 后再重新运行 LaTeX。
+%（或者在第一次 LaTeX 运行时按 'q'，让其完成，随后
+%  问题通常会消失。）
+
+% TODO 终版：相机就绪版本请注释下一行
+%\usepackage[pagebackref,breaklinks,colorlinks,citecolor=eccvblue]{hyperref}
+% TODO 终版：相机就绪版本请取消下一行的注释
+\usepackage{hyperref}
+% 中文 PDF 书签支持。
+\hypersetup{unicode=true}
+
+% 支持 ORCID 图标
+\usepackage{orcidlink}
+
+
+\graphicspath{{./Figs/}}
+
+\newcommand{\todo}[1]{{\color{red}#1}}
+
+\newcommand{\para}[1]{\vspace{.05in}\noindent\textbf{#1}\quad}
+
+
+\begin{document}
+
+% ---------------------------------------------------------------
+% TODO 审稿版：替换为你的标题
+\title{当 W4A4 破坏伪装目标检测：Token组双约束激活量化}
+
+% TODO 审稿版：如果论文标题对于页眉过长，可以在此设置
+% 简短标题；否则请注释。
+\titlerunning{COD-TDQ}
+
+% TODO 终版：替换为你的作者列表。
+% 相机就绪版本尽可能包含作者 ORCID。
+\author{Tianqi Li\inst{1}\orcidlink{0009-0007-5978-0389} \and
+Wenyu Fang\inst{1}\orcidlink{0009-0005-8847-3017} \and
+Xin He\inst{2}\orcidlink{0009-0004-2139-6590} \and
+Xue Geng\inst{3}\orcidlink{0000-0002-2594-9648} \and
+Xu Cheng\inst{2}\orcidlink{0000-0002-4724-5748} \and 
+Yun Liu\inst{1,4,5}\thanks{通讯作者：Yun Liu (liuyun@nankai.edu.cn)}\orcidlink{0000-0001-6143-0264}}
+
+
+% TODO 终版：替换为简短作者列表。
+\authorrunning{Li 等}
+% 页眉中的名字会被缩写。
+% 如果作者超过两人，则使用 'et al.'。
+
+% TODO 终版：替换为你的机构列表。
+%\institute{普林斯顿大学，美国新泽西州普林斯顿 08544 \and
+%Springer 海德堡，德国海德堡 Tiergartenstr.~17, 69121
+%\email{lncs@springer.com}\\
+%\url{http://www.springer.com/gp/computer-science/lncs} \and
+%ABC 研究所，鲁普雷希特-卡尔斯-海德堡大学，德国海德堡\\
+%\email{\{abc,lncs\}@uni-heidelberg.de}}
+
+\institute{南开大学计算机学院 VCIP \and
+天津理工大学计算机科学与工程学院 \and
+A*STAR 资讯通信研究院 \and
+南开大学先进交叉学科研究院 \and
+南开国际先进研究院（深圳福田）}
+
+
+\maketitle
+
+\begin{abstract}
+  伪装目标检测（Camouflaged Object Detection, COD）分割的是有意融入背景的目标，因此预测依赖细微的纹理与边界线索。COD 常常需要在严格的端侧内存与时延预算下运行，因此低比特推理具有很高需求。然而，COD 对激进量化异常敏感。我们研究基于 Transformer 的 COD 的训练后 W4A4 量化，并发现一个任务特有的性能断崖：重尾背景 token 主导共享激活范围，扩大步长，并将微弱但有结构的边界线索推入零桶。这暴露出一个 token 局部瓶颈——需要消除跨 token 的\emph{范围支配}，并在 4-bit 激活下约束\emph{零桶质量}。为此，我们提出 \textbf{COD-TDQ}，即一种 \textbf{COD} 感知的 \textbf{T}oken 组\textbf{D}ual-constraint（双约束）激活\textbf{Q}uantization（量化）方法。COD-TDQ 用两个耦合步骤解决该 token 局部瓶颈：\textbf{D}irect-\textbf{S}um \textbf{T}oken-\textbf{G}roup（\textbf{DSTG}）分配\emph{token组}尺度以抑制跨 token 范围支配；\textbf{D}ual-\textbf{C}onstraint \textbf{R}ange \textbf{P}rojection（\textbf{DCRP}）则投影每个 token 组的截断范围，使步长-离散度比和零桶质量保持有界。在四个 COD 基准和两个基线模型（CFRN 与 ESCNet）上，COD-TDQ 在无需重训练的情况下，持续取得比最先进量化方法高出 0.12 以上的 $S_\alpha$ 分数。代码见 \href{https://github.com/MCG-NKU/nku-model-compre}{https://github.com/MCG-NKU/nku-model-compre}。
+  \keywords{伪装目标检测 \and 训练后量化 \and Token组量化 \and 双约束量化
+  }
+\end{abstract}
+
+
+
+\section{引言}
+\label{sec:intro}
+伪装目标检测（COD）通常被评估为对有意融入背景的目标进行二值掩码预测。
+COD 模型必须依赖细微的纹理与边界线索，因此有用证据常表现为小幅值但有结构的响应~\cite{backgroundIOC}。
+随着 Transformer~\cite{att,ViT,liu2024vision} 编码器和多阶段设计逐渐普及~\cite{guo2023visual,CamoFormer,LersGAN,ICIC,zhou2025sam2,chen2025enhancing,ariff2026evaluating}，COD 模型已经取得显著发展~\cite{OVCOD,Du2025ShiftTL,Zero-Shot,zhou2025rethinking,samcod,MMSA,ren2025multi,zhao2026open,ji2024segment,li2024novel,wu2026gapnet}。然而，伴随这种增长，COD 模型正在变得更加复杂，从而增加部署时的内存和时延成本~\cite{CamoDiffusion, Controllable-LPMoE, Liu2025ImprovingSF, WPAQTP, Camouflage}。
+与此同时，COD 越来越被期望在严格的内存与时延约束下运行~\cite{WU2025110771,REN2025113056,ESN,gao2026catp}，尤其是在移动端和边缘设备应用中。在这一背景下，降低模型部署期间的计算和存储成本变得十分必要。一种实用方案是应用训练后量化（PTQ），它能够在不需要重训练的情况下有效降低内存占用和激活成本~\cite{Banner2018PostT4}。
+
+在实践中，INT8 PTQ 通常是默认选择~\cite{frantar2022gptq, xu2026parameter}。不过，当部署预算极其有限时，INT8 带来的收益可能有限，进一步降低成本需要进入超低比特设置。这促使我们在保持精度的同时探索 COD 的超低比特 PTQ。特别地，4-bit 权重与 4-bit 激活（W4A4）可在标准协议~\cite{stdprotocolLRPQViT, Banner2018PostT4}下减少部署成本，同时不改变训练或推理流水线。
+然而，我们发现，基于 Transformer 的 COD 在朴素 W4A4 下可能发生坍塌，而不是平滑退化。
+这提出了一个关键问题：\textit{是什么使 COD 在 4-bit 激活下如此脆弱，以及如何在不重训练、不依赖硬件特定假设的情况下使 W4A4 可靠？}
+
+
+
+Transformer PTQ 发展迅速，但多数流水线仍落入几类反复出现的设计：
+(i) 在校准数据上进行逐块重构和舍入，以匹配 FP32 输出~\cite{yuan2022ptq4vit, li2023repqvit, wu2025fimaq}；
+(ii) 通过范围重参数化和平滑来缓解重尾激活~\cite{xiao2023smoothquant}；
+以及 (iii) 通过分组或自适应尺度获得更细粒度~\cite{moon2024igqvit}。
+这些策略大多以层或块为中心，并优化平均保真度。
+在 W4A4 的 COD 中，主导失效是 token 局部的：逐 token 激活异质性使背景 token 主导范围并增加零桶质量，而逐层拟合或重构并不会显式约束这一点。
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Figs/failure_machnism.pdf}
+\caption{\textbf{COD 特有的 W4A4 失效。} 朴素 W4A4 会扩大共享截断范围，产生粗糙步长和较高零桶质量，从而擦除微弱边界证据。插图总结了代表性诊断量 \((c_g,\Delta,\rho_0)\) 以及 CFRN/NC4K 上对应的 \(S_\alpha\) 坍塌/恢复（四舍五入到三位小数）。}
+\label{fig:failure_mechanism}
+\end{figure}
+
+我们将 W4A4 断崖追踪到\textbf{范围支配}与\textbf{零桶质量}耦合形成的坍塌机制（\cref{fig:failure_mechanism}）。
+带有重尾激活尖峰的背景 token 会主导共享截断范围，扩大步长 $\Delta$，并使大多数 token 的量化变粗（\cref{fig:failure_mechanism}）。
+在最近邻舍入下，微弱但有结构的边界响应会落入零桶，产生较高的 $\rho_0=\mathbb{P}(|x_{\text{boundary}}|\le \Delta/2)$。一旦被置零，后续注意力混合无法恢复缺失的有符号证据。
+这种坍塌由激活主导（W4A8 接近 FP32，而 W4A4 在 CFRN~\cite{song2025cfrn} 上失效，如~\cref{tab:motivation} 所示），这表明 COD 需要 token 局部范围控制，并显式约束分辨率比 $\eta=\Delta/\sigma$ 与零桶质量 $\rho_0$（\cref{fig:dcrp_vis}）。
+
+\begin{table}[t]
+\centering
+\caption{NC4K（CFRN 骨干）上的\textbf{动机性观察}。}
+\label{tab:motivation}
+\resizebox{0.75\textwidth}{!}{ % 缩放到页面宽度
+\begin{tabular}{lccccc}
+\toprule
+设置 & $S_\alpha\uparrow$ & $F^{\omega}_{\beta}\uparrow$ & $E_m\uparrow$ & $F^m_\beta\uparrow$ & MAE$\downarrow$ \\
+\midrule
+FP32（基线） & \textbf{.888} & \textbf{.850} & \textbf{.941} & \textbf{.880} & \textbf{.030} \\
+W8A8（朴素）    & \underline{.887} & \underline{.850} & \underline{.940} & \underline{.879} & \underline{.030} \\
+W4A8（朴素）    & .882 & .841 & .936 & .872 & .032 \\
+W4A4（朴素）    & .443 & .089 & .344 & .348 & .151 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+基于上述诊断，我们提出 \textbf{COD-TDQ}，这是一个面向 W4A4 Transformer COD 的 COD 感知动态激活量化框架。
+COD-TDQ 保持纯 PTQ 形式（无需重训练），并且与硬件无关。
+它结合 Direct-Sum Token-Group（\textbf{DSTG}）来分配 token 组激活尺度并移除跨 token 的\textbf{范围支配}，以及 Dual-Constraint Range Projection（\textbf{DCRP}）来投影每个 token 组范围，使步长比 $\eta$ 和\textbf{零桶质量} $\rho_0$ 保持在稳定区间。
+在四个 COD 基准以及两个 Transformer COD 模型（CFRN 与 ESCNet~\cite{ye2025escnet}）上，我们对 COD-TDQ 进行了全面而广泛的评估。结果持续表明，在相同 W4A4 量化协议下，COD-TDQ 显著超过代表性 PTQ 基线；在不重训练的情况下，与最先进量化方法相比，其 $S_\alpha$（CFRN）提升超过 0.12--0.14。
+
+我们的贡献总结如下：
+
+\begin{itemize}
+    \item 我们提供了一个由机制驱动的 COD 特有 W4A4 坍塌诊断，该诊断以\textbf{范围支配}和\textbf{零桶质量}坍塌为核心，并分别使用 $\Delta$、$\eta$ 和 $\rho_0$ 作为诊断指标。
+    \item 我们提出 \textbf{COD-TDQ}，它通过 (i) Direct-Sum Token-Group 缩放（DSTG）抑制\textbf{范围支配}，并通过 (ii) Dual-Constraint Range Projection（DCRP）施加\textbf{步长-离散度}和\textbf{零桶质量}约束以约束 $\eta$ 和 $\rho_0$，从而稳定 W4A4 激活范围。
+    \item 我们为 COD 建立了跨四个数据集的统一 W4A4 PTQ 基准，并提供能够解释基线失效的诊断指标（即 $\Delta$、$\eta$、$\rho_0$），以促进未来 COD 量化研究。
+\end{itemize}
+
+\section{相关工作}
+\label{sec:related_work}
+\noindent\textbf{Transformer 与分割模型的 PTQ。}\quad
+我们聚焦于基于 Transformer 的 COD 的 W4A4 PTQ，并将本文工作与 Transformer PTQ 的近期进展联系起来。
+PTQ 旨在无需重训练地将预训练网络转换为低精度形式，通常结合权重量化、基于校准集的激活范围选择和局部重构 \cite{li2024branch,zhang2025selectq}。
+对于视觉 Transformer（ViT）~\cite{ViT}，PTQ4ViT~\cite{yuan2022ptq4vit} 体现了块级校准与重构，以使投影可量化。
+RepQ-ViT~\cite{li2023repqvit} 和 FIMA-Q~\cite{wu2025fimaq} 等后续方法通过提升特征保真度进一步降低量化引起的表征漂移。
+优化式舍入（AdaRound~\cite{nagel2020adaround}）、带调度的块重构（BRECQ~\cite{li2021brecq}）和校准正则化（QDrop~\cite{wei2022qdrop}）则旨在最小化校准分布附近的重构误差。
+PQ-SAM~\cite{liu2024pqsam} 和 PTQ4SAM~\cite{lv2024ptq4sam} 研究面向 Segment Anything Model（SAM）的 PTQ 策略，强调注意力与归一化中的敏感路径，以及提示编码器与掩码解码器之间的交互。
+但 COD 场景不同：信息性信号常表现为小幅值、有结构的边界响应，并嵌入由背景驱动的重尾分布中。
+这将瓶颈从全局保真度转移到在激进激活量化下保留微弱的 token 局部线索。
+
+\para{Token 敏感性与激活异质性。}
+超低比特量化对重尾激活和异质统计尤其敏感。
+ORQ-ViT~\cite{ning2025orqvit} 显式处理离群值，以防止少量极端值主导截断范围；NoisyQuant~\cite{yang2023noisyquant} 则引入噪声和扰动建模，以更好匹配非高斯激活行为。
+SmoothQuant~\cite{xiao2023smoothquant} 通过将难度转移到权重上，对激活与权重进行重参数化以简化激活量化；AHCPTQ~\cite{zhang2025ahcptq} 则把激活异质性视为校准中的一等问题。
+基于 post-GELU token 的动态比特宽度分配~\cite{kim2026tokenbitwidth} 是利用 token 统计来决定何处需要额外精度的代表。这类方法提供了有用见解，即 token 分布高度非均匀，但其主要杠杆是改变比特宽度。
+IGQ-ViT~\cite{moon2024igqvit} 和 ADFQ-ViT~\cite{JIANG2025107289} 探索自适应分组策略，以在单一全局尺度之外细化量化粒度。
+尽管机制不同，这些方法大多仍在层级和块级使用共享范围，并主要在分类任务上评估。在 W4A4 的 COD 中，关键失效是 token 局部的：微弱边界证据可能坍塌到零桶，这并不能由离群值抑制或平均重构保真度直接推出。
+在我们的设置中，量化预算在标准量化协议下固定为 W4A4，因此主导需求是在不依赖动态比特宽度执行的情况下稳定\textit{4-bit 激活}。仅进行比特分配并不能防止 token 局部范围膨胀，也不能保证少数边界避免被置零。
+
+\para{架构感知的误差控制。}
+跨领域 PTQ 设计强调结构性约束的重要性：ARCQuant~\cite{ma2026arcquant} 针对 NVFP4~\cite{abecassis2025pretraining} 上的残差与注意力结构定制量化，QuaRTZ~\cite{kim2025quartz} 则强调控制误差累积和稀疏模式。
+尽管这些思想启发了架构感知量化，但它们并不是围绕由 token 局部激活范围选择驱动的密集预测失效来表述的。
+在 W4A4 的 COD 中，跨 token 范围支配会为大多数 token 扩大量化步长，而零桶质量坍塌会擦除微弱但有结构的边界线索。
+COD-TDQ 用\textit{token 局部、通道组级}激活量化（DSTG）以及\textit{双约束}范围投影（DCRP）来弥补这一空白，同时约束步长-离散度比和零桶质量。
+
+\section{COD 的 W4A4 脆弱性诊断}
+\label{sec:cod_failure}
+本节诊断为什么基于 Transformer 的 COD 在训练后 W4A4 下异常脆弱。这种坍塌形成一个耦合回路：由背景主导的激活统计会膨胀共享范围和步长，从而增加零桶质量并擦除 COD 所依赖的微弱边界线索。
+
+
+\subsection{预备知识}
+\label{sec:failure_prelim}
+在一个对所有 token 共享单一范围的传统逐张量激活量化器下，失效机制最容易被揭示。本小节定义贯穿分析所使用的诊断变量。
+
+考虑来自单层和单个输入样本的激活张量 $X\in\mathbb{R}^{T\times C}$，其中 $T$ 表示 token，$C$ 表示通道。
+令 $x_{c}$ 表示一个元素。
+对称 $a$-bit 均匀量化器选择逐张量截断半径 $c>0$，并使用整数网格 $q_{\min}=-2^{a-1}$ 和 $q_{\max}=2^{a-1}-1$。
+对于 W4A4 激活，$a=4$，因此 $q_{\max}=7$。
+相应步长为 $\Delta=c/q_{\max}$。
+在最近邻舍入下，当且仅当 $|x_{c}|\le \Delta/2$ 时，反量化值满足 $\hat{x}_{c}=0$。
+四个标量诊断量总结了关键影响。
+
+全局截断因子 $c_g$。
+为了比较不同尺度层之间的截断范围，我们用张量离散度对截断半径进行归一化。
+令 $\sigma_g=\operatorname{Std}(X)+\varepsilon$ 表示所有 $TC$ 个元素上的标准差，其中 $\varepsilon>0$ 是一个小常数。
+归一化全局截断因子为
+\begin{equation}
+c_g \triangleq \frac{c}{\sigma_g},\quad
+\Delta \triangleq \frac{c}{q_{\max}},\quad
+\eta \triangleq \frac{\Delta}{\sigma_{\mathcal{A}}}.
+\label{eq:cg_Delta_eta_oneline}
+\end{equation}
+更大的 $c_g$ 表示相对于典型张量分配了更宽的范围。
+
+步长 $\Delta$。
+步长是未截断区域内的量化分辨率。
+对于逐张量对称量化，其定义如上，其中 $q_{\max}$ 是可表示的最大量化幅值。
+
+步长-离散度比 $\eta$。
+即使绝对步长很小，对微弱线索而言仍可能过粗。
+对于离散度为 $\sigma_{\mathcal{A}}=\operatorname{Std}(\mathcal{A})+\varepsilon$ 的选定激活集合 $\mathcal{A}$，分辨率比如上定义。
+$\mathcal{A}$ 被实例化为边界密集激活。
+
+零桶质量 $\rho_0$。
+对于激活集合 $\mathcal{A}$，零桶质量是被量化为零的元素比例；概率视角指的是选定激活的经验分布：
+\begin{equation}
+\rho_0 \triangleq \frac{1}{|\mathcal{A}|}\sum_{x\in \mathcal{A}}\mathbf{1}(\hat{x}=0)
+=
+\mathbb{P}\!\left(|x|\le \frac{\Delta}{2}\right).
+\label{eq:rho0_def}
+\end{equation}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.9\textwidth]{Figs/dstp_vis.png}
+\caption{\textbf{降低跨 token 尺度干扰。} (a--c) FP32、朴素 W4A4 与 DSTG 下的逐 token 范围差异：token 组缩放缓解了由背景主导的范围膨胀。(d--e) 量化前/后的边界区域激活幅值：朴素 W4A4 将许多小响应坍塌为零，而 COD-TDQ 保留了它们，将被置零激活比例从 41.6\% 降至 14.2\%。}
+\label{fig:DSTG_vis}
+\end{figure*}
+
+\subsection{范围支配}
+\label{sec:range_domination}
+COD 有意呈现低对比度，因此有用证据常以小幅值但空间结构化的响应形式出现。
+与此同时，token 群体由多样背景占据主导。
+这种不平衡造成强烈的逐 token 激活异质性。
+逐张量量化器通过单一截断半径 $c$ 将所有 token 耦合在一起。
+因此，少量重尾背景尖峰可以主导范围选择，增大 $c$，并扩大~\cref{eq:cg_Delta_eta_oneline} 中的步长 $\Delta$。
+跨 token 异质性由\textbf{范围差异}概括为
+\begin{equation}
+\mathcal{D}(X)=\frac{\max_{c} |x_{c}|}{\operatorname{median}_{t}\ \operatorname{median}_{c}\ |x_{c}|},
+\label{eq:range_disparity}
+\end{equation}
+当一小部分 token 携带极端幅值时，该量会变大。
+共享范围由离群值而非大多数 token 决定，因此多数 token 被过粗的分辨率量化。由于背景尖峰，W4A4 会放大逐 token 范围差异 $\mathcal{D}(X)$（\cref{fig:DSTG_vis}），而 token 组缩放（\cref{sec:DSTG}）显著抑制跨 token 范围膨胀。
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Figs/dcrp_vis.png}
+\caption{\textbf{DCRP 防止零桶质量坍塌。} DCRP 将每个 token 组截断半径投影为同时满足步长-离散度界和零桶质量界。超过 step-to-std 阈值的非边界 token 组比例从 72.60\%（投影前）在 C1 后降至 0.00\%；预投影 \(\rho_0>\mathrm{zr}\) 的比例从 98.36\%（朴素 W4A4）在 COD-TDQ 统计下降至 20.87\%。}
+\label{fig:dcrp_vis}
+\end{figure*}
+
+\subsection{零桶质量坍塌}
+\label{sec:zero_mass_collapse}
+在边界密集激活上，粗糙步长会通过增加零桶质量而在 COD 中变得灾难性。
+范围支配在 COD 中具有破坏性，因为该任务依赖微弱边界线索。
+一旦全局步长变粗，许多这类线索就会落入零桶并消失。
+
+在最近邻舍入下，当 $|x|\le \Delta/2$ 时有 $\hat{x}=0$。
+因此，对于任意固定激活分布，~\cref{eq:rho0_def} 中的零桶质量随 $\Delta$ 单调增加。
+对于边界密集激活，这种增加往往很陡，因为边界响应聚集在零附近。
+置零之后，后续注意力混合和线性投影无法重建缺失的有符号证据，因为这些操作的输入已经精确为零。
+这形成了一个 token 局部瓶颈，并表现为全局掩码失败。朴素 W4A4 使许多 token 组落入不稳定区间，其中步长-离散度比 $\eta$ 过大、零桶质量 $\rho_0$ 过高，这推动我们显式控制两个诊断量（\cref{fig:dcrp_vis}）。
+
+\para{来自机制诊断的证据。}
+\label{sec:exp_motivation}
+\label{sec:failure_evidence}
+该诊断与可测量的前向传播信号以及~\cref{fig:failure_mechanism} 中报告的代表性数值相关联。
+耦合的范围支配与零桶质量回路可以在前向传播期间测得。\cref{fig:failure_mechanism} 报告了在 NC4K 上评估 CFRN 时的代表性诊断。
+朴素 W4A4 会在精度坍塌的同时增加失效信号。
+~\cref{tab:motivation} 中的比特宽度诊断支持这一观点。
+
+朴素 W8A8 与 W4A8 保持接近 FP32，而朴素 W4A4 急剧坍塌。
+具体而言，\cref{tab:motivation} 表明 $S_\alpha$ 从 $0.888$（FP32）降至 $0.443$（朴素 W4A4），同时全局截断因子从 $c_g=2.794$ 增至 $5.121$，步长从 $\Delta=0.404$ 膨胀至 $3.651$，零桶质量从 $\rho_0=0.141$ 升至 $0.418$。
+同一图还表明 COD-TDQ 将诊断量拉回 FP32 区间附近：在 W4A4 下，$S_\alpha=0.837$、$c_g=3.114$、$\Delta=0.565$、$\rho_0=0.191$，如~\cref{fig:failure_mechanism} 所示。
+
+这些测量分离出可靠 W4A4 COD 的两个要求。
+第一，范围选择必须是 token 局部的，以防止背景 token 主导动态范围。
+第二，量化器必须显式控制边界密集激活的置零。
+~\cref{sec:method} 用 token 组范围（DSTG）和双约束范围投影（DCRP）实现这些要求。
+详细的可测试预测和测量协议见补充材料第 S2.5 节。
+因此，主导失效因素是 4-bit 激活，而不是 4-bit 权重。
+
+静态对称权重量化。
+权重使用标准对称均匀量化一次性量化，并在推理期间保持固定。
+激活鲁棒性主要由~\cref{sec:DSTG} 中的激活侧设计决定。
+令 $W\in\mathbb{R}^{O\times I}$ 表示一个权重矩阵，其中输出维度为 $O$，输入维度为 $I$。
+令 $s\in\mathbb{R}^{O}$ 表示逐输出通道尺度，且 $s_o>0$。
+我们使用广播除法：$(W/s)_{o,i}=W_{o,i}/s_o$。
+权重量化为
+\begin{equation}
+Q_w(W)=\operatorname{clip}\big(\lfloor W/s \rceil,\ q_{\min}^w,q_{\max}^w\big),\qquad \hat{W}=s\odot Q_w(W),
+\label{eq:weight_quant}
+\end{equation}
+其中 $\odot$ 表示沿 $I$ 广播的逐元素乘法。
+打包与存储是实现细节，并在补充材料第 S1.2 节中总结。
+
+\section{方法}
+\label{sec:method}
+本节规定 W4A4 下的训练后模拟量化，并详述 COD-TDQ——一个面向基于 Transformer 的伪装目标检测的 token 局部激活量化框架。该设计遵循~\cref{sec:cod_failure} 中的脆弱性诊断，通过抑制跨 token 范围支配，并显式控制 4-bit 步长及其诱导的零桶质量。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{Figs/framework.png}
+\caption{\textbf{COD-TDQ（DSTG 与 DCRP）流水线概览}。
+%DSTG 为 token 组分配范围以防止跨 token 支配。DCRP 投影每个组范围，以在 W4A4 下约束离散化强度和零桶质量。
+}
+\label{fig:framework}
+\end{figure}
+\subsection{COD-TDQ 概述}
+\label{sec:overview}
+在~\cref{sec:cod_failure} 中的脆弱性诊断指导下，COD-TDQ 将 COD 量化稳定性视为一个 token 局部范围选择问题，目标是抑制跨 token 的\textbf{范围支配}，并显式控制 4-bit 步长及其诱导的\textbf{零桶质量}。
+为此，COD-TDQ 引入两个耦合模块——\textbf{DSTG} 和 \textbf{DCRP}——它们在 token 组粒度上运行，并在~\cref{sec:DSTG} 和~\cref{sec:dcrp} 中详细说明（\cref{fig:framework}）。前向伪代码见补充材料。\cref{fig:DSTG_vis}(d--e) 展示了这种 token 局部设计的实际收益：与朴素 W4A4 相比，COD-TDQ 保留了许多原本会被舍入到零桶中的微弱边界激活。
+
+对称均匀量化。算子 $\operatorname{clip}(\cdot)$ 将元素逐个截断到闭区间。
+记号 $\lfloor\cdot\rceil$ 表示舍入到最近整数。给定截断半径 $c>0$，步长为 $\Delta=c/q_{\max}$。
+标量 $x$ 被截断为 $\tilde{x}=\operatorname{clip}(x,-c,c)$，量化为 $q=\operatorname{clip}(\lfloor \tilde{x}/\Delta\rceil,q_{\min},q_{\max})$，并反量化为 $\hat{x}=\Delta q$。
+小常数 $\varepsilon>0$ 用于避免实现中的退化步长。
+COD-TDQ 作用于主导投影算子，即注意力与 MLP 块中的 \texttt{Linear} 层，以及存在时的 \texttt{Conv} 层。
+完整算子覆盖范围和实现细节列于补充材料第 S1.1 节。
+
+COD-TDQ 用两个耦合模块实例化 token 局部范围选择。
+DSTG 将缩放局部化到 token 组，以移除跨 token 范围支配。
+随后 DCRP 投影每个组范围，使 4-bit 激活下的离散化和置零保持有界。
+\textbf{DSTG}（\textbf{D}irect-\textbf{S}um \textbf{T}oken-\textbf{G}roup）将每个 token 向量划分为固定大小的通道组，并为每个组分配自身的激活范围。
+\textbf{DCRP}（\textbf{D}ual-\textbf{C}onstraint \textbf{R}ange \textbf{P}rojection）用两个约束调整每个组范围，以控制步长-离散度比和零桶质量。
+接下来我们在~\cref{sec:DSTG} 中详述 DSTG，然后在~\cref{sec:dcrp} 中引入 DCRP，以完成 token 组 W4A4 量化器。
+
+
+\subsection{Direct-Sum Token-Group}
+\label{sec:DSTG}
+如\cref{sec:cod_failure} 所讨论，COD 中逐 token 激活异质性使重尾背景 token 能够主导共享范围，扩大步长，并增加边界密集激活上的零桶质量。
+这种跨 token 耦合推动了 token 局部范围分配，使由背景驱动的离群值与大多数 token 解耦。
+作为回应，DSTG 为每个 token 组分配专用激活范围，从而防止背景 token 决定共享截断范围。
+DSTG 将每个 token 分解为若干组并执行均匀量化。
+
+Direct-Sum Token-Group 分解。对于 token 向量 $x \in\mathbb{R}^{C}$，通道被分为大小为 $g$ 的块。
+如果 $C$ 不能被 $g$ 整除，则在通道维度上将向量零填充到 $C_{\mathrm{pad}}=g\lceil C/g\rceil$。
+\begin{equation}
+x=\bigoplus_{k=1}^{K} x_{k},\qquad x_{k}\in\mathbb{R}^{g},\qquad K=\frac{C_{\mathrm{pad}}}{g},
+\label{eq:direct_sum}
+\end{equation}
+\begin{equation}
+c^{\text{base}}_{k}=
+\begin{cases}
+\|x_{k}\|_{\infty}, & \text{不使用百分位截断},\\
+Q_{p}\!\big(|x_{k}|\big), & \text{使用百分位 }p\in(0,1],
+\end{cases}
+\label{eq:DSTG_clip}
+\end{equation}
+填充后的 token 按~\cref{eq:direct_sum} 分解。其中 $\oplus$ 表示沿通道维度拼接。
+反量化后移除填充维度。
+如~\cref{eq:DSTG_clip} 所示，基础截断半径 $c^{\text{base}}_{k}>0$ 由组向量 $x_{k}$ 的幅值估计。其中 $\|\cdot\|_{\infty}$ 是最大绝对范数，$Q_{p}$ 是 $|x_{k}|$ 的 $g$ 个元素上的经验 $p$ 分位数。
+Token 组缩放起着重要作用。令 $c^{\text{global}}=\max_{k} c^{\text{base}}_{k}$ 表示共享范围量化器使用的逐张量半径。
+令 $\sigma_{k}=\operatorname{Std}(x_{k})+\varepsilon$ 表示组内标准差，它在 $g$ 个元素上计算。
+在共享范围下，相应的步长-离散度比满足
+\begin{equation}
+\frac{c^{\text{global}}}{q_{\max}\sigma_{k}}
+\gg
+\frac{c^{\text{base}}_{k}}{q_{\max}\sigma_{k}}
+\label{eq:interference}
+\end{equation}
+只要 $c^{\text{global}}$ 被其他 token 或组中的离群值主导。
+这种跨 token 干扰在 COD 中很常见，并推动使用 token 组范围。
+
+每个 token 组的均匀有符号量化。
+给定 DCRP（\cref{sec:dcrp}）后的最终截断半径 \(c_k\)，DSTG 在组内应用有符号均匀量化：
+\begin{align}
+\Delta_{k} &= \max\!\left(\frac{c_{k}}{q_{\max}},\ \varepsilon\right), & 
+\tilde{x}_{k} &= \operatorname{clip}(x_{k},-c_{k},c_{k}), \label{eq:clipx}\\
+q_{k} &= \operatorname{clip}\Big(\big\lfloor \tilde{x}_{k}/\Delta_{k}\big\rceil,\ q_{\min},q_{\max}\Big)\in\mathbb{Z}^{g}, & 
+\hat{x}_{k} &= \Delta_{k}\, q_{k}. \label{eq:dequant}
+\end{align}
+量化后的 token 重构为 \(\hat{x}_t=\bigoplus_k \hat{x}_k\)，并移除填充维度以恢复 \(C\) 个通道。
+
+\subsection{双约束范围投影}
+\label{sec:dcrp}
+DSTG 移除了跨 token 耦合，但单个 token 组仍可能重尾并膨胀自身范围。
+因此，DCRP 将每个组半径投影为满足两个稳定性约束，从而直接控制离散化和置零。
+
+\noindent\textbf{约束 C1：步长-离散度界。}
+第一个约束将步长-离散度比上界限制为用户指定的 $\tau>0$（$\sigma_{k}=\operatorname{Std}(x_{k})+\varepsilon$）。
+\begin{equation}
+\eta_{k}\triangleq \frac{\Delta_{k}}{\sigma_{k}} \le \tau
+\quad \Longleftrightarrow \quad
+c_{k} \le c^{(\tau)}_{k}\triangleq q_{\max}\tau\sigma_{k}.
+\label{eq:tau_constraint}
+\end{equation}
+
+\noindent\textbf{约束 C2：零桶质量界。}
+在最近邻舍入下，如果 $|x|\le \Delta/2$，则元素被量化为零。
+经验零桶质量为
+\begin{equation}
+\rho_{0,k}\triangleq \frac{1}{g}\sum_{i=1}^{g}\mathbf{1}\!\left(|x_{k,i}|\le \frac{\Delta_{k}}{2}\right),\quad
+c_{k} \le c^{(\mathrm{zr})}_{k}\triangleq 2q_{\max}\,Q_{\mathrm{zr}}\!\big(|x_{k}|\big).
+\label{eq:zr_constraint}
+\end{equation}
+
+目标界 $\mathrm{zr}\in(0,1)$ 通过强制 $\rho_{0,k}\le \mathrm{zr}$ 来限制置零。
+令 $Q_{\mathrm{zr}}(|x_{k}|)$ 表示该组中 $g$ 个幅值的经验 $\mathrm{zr}$ 分位数。
+当 $\Delta_{k}/2 \le Q_{\mathrm{zr}}(|x_{k}|)$ 时，条件 $\rho_{0,k}\le \mathrm{zr}$ 得到满足，由此得到上式所示的 $c_k$ 界。
+截断半径的可行区间及其对应投影为
+\begin{equation}
+\mathcal{C}_{k}=\Big(0,\ \min\{c^{(\tau)}_{k},\ c^{(\mathrm{zr})}_{k}\}\Big],\qquad
+c_{k}=\Pi_{\mathcal{C}_{k}}\!\left(c^{\text{base}}_{k}\right)
+=\min\!\left(c^{\text{base}}_{k},\ c^{(\tau)}_{k},\ c^{(\mathrm{zr})}_{k}\right).
+\label{eq:dcrp}
+\end{equation}
+然后设置 \(c_k \leftarrow \max(c_k,\varepsilon)\)。
+由构造可知，投影后的半径满足
+\begin{equation}
+\eta_{k}\le \tau,\qquad \rho_{0,k}\le \mathrm{zr}
+\quad \text{（忽略经验分位数离散化误差）}。
+\label{eq:diagnostics_as_constraints}
+\end{equation}
+如~\cref{fig:dcrp_vis} 所示，~\cref{eq:dcrp} 中的投影显著降低了违反 C1/C2 在 $(\eta_k,\rho_{0,k})$ 上界的 token 组比例，并在实践中防止零桶质量坍塌。
+截断与舍入之间的权衡，以及由约束 C1 推导的舍入噪声界，见补充材料第 S2.3 节。
+
+将两个模块结合起来。
+DSTG 通过分配 token 组范围（\cref{eq:interference}）移除跨 token 范围支配。
+DCRP 防止每个组漂移到步长过粗或置零过度的不稳定 W4A4 区间（\cref{eq:diagnostics_as_constraints}）。
+这种组合直接针对~\cref{sec:cod_failure} 中分析的失效回路，并由~\cref{sec:exp_qual} 中的诊断验证。
+
+
+\section{实验}
+\label{sec:experiments}
+
+
+\begin{table*}[t]
+\centering
+\caption{CFRN 上的\textbf{W4A4 训练后量化结果}。}
+\label{tab:cfrn_w4a4}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{l | ccccc | ccccc | ccccc | ccccc}
+\toprule
+\multirow{2}{*}{方法}
+& \multicolumn{5}{c|}{\textbf{CAMO}} 
+& \multicolumn{5}{c|}{\textbf{CHAMELEON}}
+& \multicolumn{5}{c|}{\textbf{COD10K}}
+& \multicolumn{5}{c}{\textbf{NC4K}} \\
+\cmidrule(lr){2-6}
+\cmidrule(lr){7-11}
+\cmidrule(lr){12-16}
+\cmidrule(lr){17-21}
+& $S_\alpha$ & $F^{\omega}_{\beta}$ & $E_m$ & $F^m_\beta$ & MAE
+& $S_\alpha$ & $F^{\omega}_{\beta}$ & $E_m$ & $F^m_\beta$ & MAE
+& $S_\alpha$ & $F^{\omega}_{\beta}$ & $E_m$ & $F^m_\beta$ & MAE
+& $S_\alpha$ & $F^{\omega}_{\beta}$ & $E_m$ & $F^m_\beta$ & MAE \\
+\midrule
+
+\multicolumn{21}{c}{\textit{全精度与朴素量化}} \\
+\midrule
+
+FP32 
+& .876 & .844 & .934 & .877 & .042
+& .912 & .875 & .961 & .898 & .019
+& .870 & .795 & .939 & .835 & .022
+& .888 & .850 & .941 & .880 & .030 \\
+
+朴素 W8A8
+& .875 & .843 & .933 & .876 & .042
+& .912 & .875 & .961 & .897 & .019
+& .869 & .795 & .938 & .834 & .022
+& .887 & .850 & .940 & .879 & .030 \\
+
+朴素 W4A8
+& .864 & .826 & .923 & .861 & .047
+& .906 & .863 & .959 & .886 & .021
+& .858 & .776 & .931 & .818 & .024
+& .882 & .841 & .936 & .872 & .032 \\
+
+朴素 W4A4
+& .418 & .061 & .314 & .332 & .182
+& .447 & .083 & .351 & .316 & .141
+& .471 & .071 & .376 & .242 & .093
+& .443 & .089 & .344 & .348 & .151 \\
+
+\midrule
+\multicolumn{21}{c}{\textit{现有 PTQ 方法}} \\
+\midrule
+
+NoisyQuant
+& .408 & .112 & .498 & .331 & .190
+& .443 & .120 & .574 & .318 & .150
+& .474 & .101 & .380 & .248 & .095
+& .450 & .173 & .324 & .341 & .124 \\
+
+PTQ4ViT
+& .410 & .061 & .352 & .318 & .181
+& .440 & .080 & .380 & .321 & .140
+& .479 & .070 & .393 & .252 & .091
+& .456 & .081 & .340 & .355 & .153 \\
+
+ORQ-ViT
+& .415 & .069 & .303 & .321 & .181
+& .448 & .083 & .356 & .316 & .141
+& .489 & .086 & .364 & .240 & .092
+& .440 & .081 & .332 & .344 & .151 \\
+
+post-GELU
+& .403 & .093 & .469 & .319 & .185
+& .449 & .084 & .466 & .318 & .147
+& .480 & .073 & .544 & .259 & .084
+& .450 & .094 & .502 & .352 & .156 \\
+
+SmoothQuant
+& .397 & .118 & .526 & .321 & .140
+& .445 & .104 & .558 & .328 & .140
+& .490 & .073 & .565 & .249 & .091
+& .452 & .108 & .543 & .342 & .157 \\
+
+PQ-SAM
+& .464 & .228 & .511 & .398 & .121
+& .465 & .190 & .499 & .317 & .150
+& .483 & .131 & .462 & .243 & .089
+& .474 & .211 & .508 & .351 & .154 \\
+
+QuaRTZ
+& .416 & .054 & .309 & .324 & .182
+& .447 & .083 & .353 & .319 & .140
+& .471 & .070 & .371 & .243 & .093
+& .441 & .084 & .337 & .350 & .151 \\
+
+AHCPTQ
+& .417 & .060 & .313 & .329 & .182
+& .449 & .086 & .364 & .320 & .141
+& .471 & .070 & .374 & .243 & .093
+& .442 & .086 & .340 & .345 & .151 \\
+
+ARCQuant
+& .534 & .510 & .657 & .629 & .117
+& .593 & .464 & .619 & .572 & .096
+& .640 & .455 & .676 & .570 & .079
+& .683 & .569 & .711 & .674 & .097 \\
+
+FIMA-Q
+& .595 & .549 & .659 & .553 & .130
+& .603 & .476 & .682 & .551 & .096
+& .611 & .452 & .698 & .518 & .076
+& .663 & .572 & .733 & .629 & .089 \\
+
+PTQ4SAM
+& .671 & .591 & .740 & .653 & .106
+& .605 & .461 & .645 & .518 & .095
+& .665 & .540 & .760 & .584 & .072
+& .702 & .632 & .761 & .660 & .082 \\
+
+IGQ-ViT
+& .674 & .601 & .748 & \underline{.658} & .113
+& .692 & .607 & .763 & .659 & .069
+& .670 & .538 & .778 & .592 & .069
+& .710 & \underline{.651} & .776 & .688 & .080 \\
+
+RepQ-ViT
+& \underline{.676} & \underline{.608} & \underline{.750} & .656 & \underline{.099}
+& \underline{.701} & \underline{.622} & \underline{.774} & \underline{.672} & \underline{.067}
+& \underline{.676} & \underline{.549} & \underline{.779} & \underline{.599} & \underline{.062}
+& \underline{.718} & \underline{.651} & \underline{.783} & \underline{.691} & \underline{.072} \\
+
+\midrule
+\textbf{本文方法}
+& \textbf{.813} & \textbf{.724} & \textbf{.864} & \textbf{.795} & \textbf{.070}
+& \textbf{.862} & \textbf{.758} & \textbf{.904} & \textbf{.823} & \textbf{.040}
+& \textbf{.802} & \textbf{.649} & \textbf{.864} & \textbf{.736} & \textbf{.038}
+& \textbf{.837} & \textbf{.747} & \textbf{.884} & \textbf{.817} & \textbf{.052} \\
+
+\bottomrule
+\end{tabular}
+}
+% \vspace{-0.3em}
+\end{table*}
+
+
+\subsection{实验设置}
+\label{sec:exp_setup}
+
+\para{数据集。}
+我们在四个标准 COD 基准上评估：{CAMO}~\cite{le2019anabranch}（$1000$ 张训练 / $250$ 张测试）、{CHAMELEON}~\cite{chameleon}（$76$ 张图像）、{COD10K}~\cite{fan2020cod}（包含 $2026$ 张图像的测试划分）以及 {NC4K}~\cite{lv2021rank}（$4121$ 张图像）。
+除非另有说明，我们使用原始图像分辨率和先前 COD 工作发布的评估协议，在官方测试划分上报告结果。
+按照 COD 惯例 \cite{fan2020cod}，我们报告五个指标：$S_\alpha$（结构度量）、$F^{\omega}_{\beta}$（加权 F 度量）、$E_m$（平均 E 度量）、$F^m_\beta$（最大 F 度量）以及 MAE。
+对于 $S_\alpha,F^{\omega}_{\beta},E_m,F^m_\beta$，越高越好；MAE 越低表示掩码质量越好。
+
+\para{模型。}
+我们主要研究 {CFRN}~\cite{song2025cfrn}，这是一个强大的基于 Swin 的 COD 模型，包含 Transformer 编码器块和 COD 特定解码器。
+我们还在 {ESCNet}~\cite{ye2025escnet} 上评估，它是一个 PVT 风格的 Transformer COD 模型，具有边缘/纹理协作模块。
+
+\para{量化协议。}
+我们聚焦于 \textbf{W4A4}，并仅将 W8A8/W4A8 作为诊断参考来定位失效来源。
+权重使用对称均匀量化一次性量化（\cref{sec:failure_prelim}）。
+所有比较均在相同评估流水线下以精度为中心。
+在所有实验中，我们将 COD-TDQ 应用于 \texttt{Linear}/\texttt{Conv} 算子，同时用传统 FP16 例程量化 \texttt{LayerNorm}/\texttt{Softmax}。
+我们在所有数据集以及 CFRN/ESCNet 两个基线上使用一组共享超参数：$g=32$、$\tau=1.0$ 和 $\mathrm{zr}=0.2$。
+
+\para{基线与复现。}
+我们将 COD-TDQ 与~\cref{tab:cfrn_w4a4} 和 \cref{tab:escnet_nc4k} 中列出的代表性 Transformer PTQ 方法及跨领域 PTQ 迁移方法进行比较。
+对于需要离线校准的基线，我们使用 128 张图像的校准集。
+所有结果均在相同评估代码库下获得，并采用与原始 FP32 模型相同的预处理和后处理。
+为保证公平，所有量化方法作用于同一组被量化层。
+
+\subsection{CFRN 上的主要结果}
+\label{sec:exp_cfrn}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{ESCNet 上的 W4A4 训练后量化。} 在所有 PTQ 方法中，包括并列情形，我们将最优结果加粗，并将次优结果加下划线。}
+\label{tab:escnet_nc4k}
+\scriptsize
+
+\setlength{\tabcolsep}{4.5pt} 
+\renewcommand{\arraystretch}{1.2}  
+
+\resizebox{\linewidth}{!}{
+\begin{tabular}{l | ccc | ccccccccc | c}
+\toprule
+\multirow{2}{*}{\textbf{方法}} & \multicolumn{3}{c|}{\textbf{基线}} & \multicolumn{9}{c|}{\textbf{现有 PTQ 方法}} & \textbf{本文方法} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-13} \cmidrule(lr){14-14}
+ & FP32 & W8A8 & W4A8 & ORQ & GELU & PQ & Noisy & PTQ4V & FIMA & PTQ4S & IGQ & RepQ & \textbf{COD-TDQ} \\
+\midrule
+$S_\alpha\uparrow$    & .893 & .893 & .888 & .576 & .581 & .609 & .714 & .723 & .748 & .768 & \underline{.818} & \underline{.818} & \textbf{.881} \\
+$F^{\omega}_{\beta}\uparrow$   & .864 & .864 & .858 & .368 & .375 & .429 & .651 & .658 & .662 & .701 & .727 & \underline{.751} & \textbf{.849} \\
+$E_m\uparrow$        & .945 & .945 & .941 & .562 & .566 & .607 & .803 & .818 & .821 & .843 & .878 & \underline{.883} & \textbf{.936} \\
+$F^m_\beta\uparrow$  & .887 & .887 & .883 & .459 & .467 & .526 & .684 & .700 & .710 & .741 & .790 & \underline{.791} & \textbf{.876} \\
+MAE$\downarrow$      & .028 & .028 & .029 & .120 & .119 & .111 & .093 & .080 & .078 & .062 & .055 & \underline{.052} & \textbf{.031} \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+
+\begin{table}[t]
+\centering
+\caption{\textbf{NC4K 数据集上的消融研究。} 在 CFRN（左）和 ESCNet（右）基线上比较各组件。最优结果以\textbf{粗体}标出。}
+\label{tab:ablation_aligned}
+\tiny 
+
+ 
+\setlength{\tabcolsep}{3pt}  
+\renewcommand{\arraystretch}{1.3}
+% --------------------
+
+% --- 左侧表格: CFRN ---
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\begin{tabular}{l | ccccc}
+\toprule
+\multirow{2.5}{*}{\textbf{方法}} & \multicolumn{5}{c}{\textbf{CFRN 骨干}} \\
+\cmidrule(lr){2-6}
+ & $S_\alpha\uparrow$ & $F^{\omega}_{\beta}\uparrow$ & $E_m\uparrow$ & $F^m_\beta\uparrow$ & MAE$\downarrow$ \\
+\midrule
+朴素 W4A4 & .443 & .089 & .344 & .348 & .151 \\
+逐张量 & .407 & .093 & .513 & .185 & .209 \\
+仅 DSTG  & .451 & .180 & .532 & .241 & .270 \\
+仅 DCRP  & .435 & .174 & .504 & .228 & .307 \\
+\midrule
+\textbf{本文方法} & \textbf{.837} & \textbf{.747} & \textbf{.884} & \textbf{.817} & \textbf{.052} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+% --- 右侧表格: ESCNet ---
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\begin{tabular}{l | ccccc}
+\toprule
+\multirow{2.5}{*}{\textbf{方法}} & \multicolumn{5}{c}{\textbf{ESCNet 骨干}} \\
+\cmidrule(lr){2-6}
+ & $S_\alpha\uparrow$ & $F^{\omega}_{\beta}\uparrow$ & $E_m\uparrow$ & $F^m_\beta\uparrow$ & MAE$\downarrow$ \\
+\midrule
+朴素 W4A4 & .576 & .368 & .562 & .459 & .120 \\
+逐张量 & .597 & .378 & .548 & .448 & .111 \\
+仅 DSTG  & .617 & .416 & .579 & .488 & .106 \\
+仅 DCRP  & .771 & .684 & .805 & .744 & .062 \\
+\midrule
+\textbf{本文方法} & \textbf{.881} & \textbf{.849} & \textbf{.936} & \textbf{.876} & \textbf{.031} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+比特宽度敏感性支持 COD 特有的失效诊断。
+在全部四个数据集上，\textit{朴素 W4A8} 保持接近 FP32（平均 $S_\alpha$：$0.8776$，FP32 为 $0.8864$），而\textit{朴素 W4A4} 严重坍塌（平均 $S_\alpha$：$0.4448$，平均 MAE：$0.1417$）。
+该模式将主导失效因素定位到 {4-bit 激活}，与~\cref{sec:cod_failure} 一致。
+COD-TDQ 在 CFRN 的所有数据集上取得最优 W4A4 精度（\cref{tab:cfrn_w4a4}）。
+与最强 W4A4 基线相比，COD-TDQ 将 $S_\alpha$ 提升 \textbf{+11.8 到 +16.1} 个百分点，并将 MAE 的绝对值降低 \textbf{0.008 到 0.020}。
+在 {NC4K} 上，COD-TDQ 达到 $S_\alpha=0.8365$、MAE 为 $0.0520$，而最佳基线（RepQ-ViT~\cite{li2023repqvit}）为 $S_\alpha=0.7182$、MAE 为 $0.0715$。
+
+{PTQ4ViT} \cite{yuan2022ptq4vit} 以双均匀量化和 Hessian 引导的尺度选择为目标处理 ViT 量化，但其共享尺度假设在 COD token 异质性下较脆弱。
+{FIMA-Q} \cite{wu2025fimaq} 和 {RepQ-ViT}~\cite{li2023repqvit} 提升了重构保真度，但仍以层/块为中心，并未显式约束 token 局部的 $(\eta,\rho_0)$，因此与 COD-TDQ 之间存在持续差距。
+通道分组或比特宽度分配。
+{IGQ-ViT} \cite{moon2024igqvit} 缓解了通道级离群值，但没有移除跨 token 干扰，因此仍受限于 token 局部置零。
+{post-GELU} \cite{kim2026tokenbitwidth} 分配动态比特宽度，但在未校正逐 token 尺度不匹配或约束 $\rho_0$ 的情况下，在固定 W4A4 下仍会失效。
+以离群值为中心的方法。
+当 $\Delta$ 过粗时，离群值抑制或噪声注入并不能直接防止边界线索坍塌到零桶中（\cref{tab:ablation_aligned}）。
+相应地，ORQ-ViT~\cite{ning2025orqvit} 和 NoisyQuant~\cite{yang2023noisyquant} 在 CFRN 上仍远离 FP32，而 SmoothQuant~\cite{xiao2023smoothquant} 主要在更高激活比特设置下有效。
+迁移而来的 PTQ 方法针对不同的激活病理，并没有显式干预 COD 的逐 token 异质性和边界敏感置零。
+COD-TDQ 的不同之处在于，它在~\cref{eq:diagnostics_as_constraints} 上施加 token 组约束。
+
+\subsection{向 ESCNet 的可迁移性}
+\label{sec:exp_escnet}
+COD-TDQ 能跨 Transformer 骨干泛化。
+在 ESCNet 上，朴素 W4A4 也会急剧退化。
+COD-TDQ 将 ESCNet 恢复到近乎无损的 W4A4 性能。
+所有数据集上的完整 W4A4 表格见补充材料第 S3.3 节。
+RepQ-ViT 与 IGQ-ViT 仍然较强，但它们的逐通道机制无法防止 token 局部置零。
+相比之下，COD-TDQ 应用 token 组约束。
+
+
+
+在 CFRN 上，移除 token 局部缩放（逐张量）会暴露严重的跨 token 范围支配，并无法恢复 W4A4 性能。
+当局部截断半径仍被尾部膨胀时，仅使用 DSTG 也会失败，这与零桶质量坍塌诊断一致（\cref{sec:cod_failure}）。
+仅在注意力中使用 DCRP 只能带来有限收益，因为 MLP 投影中的不稳定范围仍可能擦除边界证据。
+只有 DSTG + DCRP 能够稳定恢复 COD 掩码。
+在 ESCNet 上，DCRP 提供强稳定作用，而 DSTG 弥合剩余差距。
+在 ESCNet 上，仅 DCRP 已经恢复了 W4A4 精度的很大一部分，确认约束 $\Delta/\sigma$ 和 $\rho_0$ 针对的是主导错误模式。
+加入 DSTG 进一步提高精度并降低 MAE，表明局部尺度对齐和基于约束的投影具有互补性。
+
+\subsection{定性分析}
+\label{sec:exp_qual}
+
+我们用机制级诊断可视化 COD-TDQ 的两个组件：DSTG 降低跨 token 尺度干扰（\cref{fig:DSTG_vis}），DCRP 则强制 token 组稳定性界 \(\eta=\Delta/\sigma\) 和 \(\rho_0\)（\cref{fig:dcrp_vis}）。
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Figs/qualitative.pdf}
+\caption{\textbf{定性比较。}
+第一列显示输入图像和 GT 掩码。其余列展示不同量化方法（RepQ-ViT、IGQ-ViT、PTQ4SAM）产生的预测掩码。对每个示例，两行分别对应 CFRN 和 ESCNet 基线得到的结果。}
+\label{fig:qualitative}
+\end{figure*}
+
+\cref{fig:qualitative} 比较了挑战性场景（弱边界、纹理背景）上的代表性掩码。
+朴素 W4A4 常退化为近乎均匀的预测或碎片化响应。
+较强的 ViT PTQ 基线（RepQ-ViT、IGQ-ViT）可以部分恢复粗略结构，但仍会遗漏精细轮廓。
+COD-TDQ 产生最接近 FP32 的掩码，尤其是在细边界和低对比度前景区域。
+
+\subsection{真实 INT4 部署}
+\label{sec:real_deployment}
+
+我们进一步在单张 NVIDIA RTX~4090 上使用基于 Triton 的 INT4 路径，对 CFRN 端到端推理进行基准测试。我们使用 $384\times384$ 输入和 batch size 4。时延按每张图像平均，内存表示峰值分配 GPU 内存。
+
+
+
+\begin{table}[t]
+\centering
+\caption{CFRN 上的运行效率比较。}
+\label{tab:cfrn-runtime-efficiency}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{0.95\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{方法}
+& \textbf{权重 (MB)}$\downarrow$
+& \textbf{FPS (img/s)}$\uparrow$
+& \textbf{时延 (ms/img)}$\downarrow$
+& \textbf{峰值内存 (MB)}$\downarrow$ \\
+\midrule
+FP32
+& 775.40 & 29.40 & 34.02 & 1421.31 \\
+朴素 W4A4
+& 108.30 & 43.95 & 22.75 & 843.30 \\
+PTQ4SAM
+& \textbf{108.13} & 43.83 & 22.82 & 848.80 \\
+RepQ-ViT
+& 108.15 & 44.18 & 22.64 & 844.67 \\
+IGQ-ViT
+& 108.14 & 44.19 & 22.63 & 852.23 \\
+\midrule
+\textbf{COD-TDQ}
+& 108.19 & \textbf{44.21} & \textbf{22.61} & \textbf{834.92} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+如~\cref{tab:cfrn-runtime-efficiency} 所示，COD-TDQ 达到 44.21 FPS 和 22.61 ms/image，相当于较 FP32 获得 $1.50\times$ 吞吐增益，同时将部署产物从 775.40 MB 降至 108.19 MB，将峰值内存从 1421.31 MB 降至 834.92 MB。其运行时间也与其他 W4A4 方法相当。相对于不使用 DSTG 的实现（44.48 FPS），DSTG 仅带来 0.27 FPS（0.6\%）开销。Triton 路径覆盖 69.73\% 的量化算子。理想打包 INT4 权重占 97,065,266 字节。尺度张量和索引元数据分别增加 326,632 和 4,364 字节，总存储开销仅 0.341\%。DSTG 使用连续 token 组/通道组尺度索引，既不需要排序，也不需要额外激活传递。
+
+
+
+\section{结论}
+伪装目标检测（COD）能够达到高精度，但基于 Transformer 的 COD 模型在移动端和边缘部署上仍然代价高昂。采用 4-bit 权重和激活（W4A4）的训练后量化（PTQ）具有吸引力。然而，COD 表现出明显且任务特有的精度断崖。我们将这种退化主要追踪到 4-bit 激活：逐 token 异质性和重尾背景 token 主导共享截断范围，扩大步长，并抑制微弱但有结构的边界线索。
+为在不重训练的情况下对抗这一机制，我们提出 COD-TDQ，它结合 Direct-Sum Token-Group 缩放（DSTG）与 Dual-Constraint Range Projection（DCRP）。COD-TDQ 对每个 token 组同时约束离散化强度和零桶质量。
+我们预期这项工作将促进部署友好的 COD 量化，并启发对更紧约束、解码器诊断、跨架构泛化和低成本适配的进一步研究。
+
+
+
+% ---- 参考文献 ----
+%
+% BibTeX 用户应指定参考文献样式 'splncs04'。
+% 参考文献随后会按正确样式排序并格式化。
+%
+\bibliographystyle{splncs04}
+\bibliography{main}
+
+\end{document}

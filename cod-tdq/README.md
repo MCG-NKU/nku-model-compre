@@ -6,13 +6,29 @@ COD-TDQ is a post-training quantization toolkit for camouflaged object detection
 
 ## 🔗 Links
 
-- Project page / UI: [docs/index.html](./docs/index.html)
+- Project page: [docs/index.html](./docs/index.html)
 - arXiv: [arXiv:2604.16855](https://arxiv.org/abs/2604.16855) ([PDF](https://arxiv.org/pdf/2604.16855))
 - ECCV official page: [Coming Soon]
-- Chinese paper: [Coming Soon]
+- Chinese paper: [PDF](./docs/zh/COD-TDQ-zh.pdf) / [TeX](./docs/zh/COD-TDQ-zh.tex)
 - Chinese GitHub docs: [docs/zh/README.md](./docs/zh/README.md)
 - Datasets: [cod-tdq/cod](https://huggingface.co/datasets/cod-tdq/cod)
 - Model weights: [cod-tdq/cod-tdq](https://huggingface.co/cod-tdq/cod-tdq)
+
+## ✨ Highlights
+
+<p align="center">
+  <img src="./docs/assets/failure_machnism.png" alt="Failure mechanism of naive W4A4 COD quantization" width="88%">
+</p>
+
+Naive W4A4 quantization can suppress the weak activation cues that camouflaged object detectors rely on, causing target regions to disappear after quantization.
+
+<p align="center">
+  <img src="./docs/assets/framework.png" alt="COD-TDQ framework" width="88%">
+</p>
+
+- Token-group activation quantization preserves fine-grained COD responses under low-bit inference.
+- Dual constraints jointly control target-sensitive clipping and range calibration.
+- The release provides a practical PTQ pipeline for CFRN/ESCNet W4A4 experiments.
 
 ## 📦 Repository Scope
 
@@ -34,7 +50,7 @@ cod-tdq/
 │   ├── cfrn/main/
 │   └── escnet/main/
 ├── docs/
-│   ├── index.html                  # lightweight project page placeholder
+│   ├── index.html                  # lightweight project page
 │   └── zh/README.md                # Chinese documentation
 ├── model_sources/
 │   ├── cfrn/                       # CFRN backbone
