@@ -4,6 +4,22 @@
 
 中文论文：[PDF](./COD-TDQ-zh.pdf) / [TeX](./COD-TDQ-zh.tex)
 
+## ✨ 工作亮点
+
+<p align="center">
+  <img src="../assets/failure_machnism.png" alt="朴素 W4A4 量化在伪装目标检测中的失效机制" width="88%">
+</p>
+
+朴素 W4A4 量化容易压制伪装目标检测依赖的弱激活线索，导致量化后目标区域消失。
+
+<p align="center">
+  <img src="../assets/framework.png" alt="COD-TDQ 方法框架" width="88%">
+</p>
+
+- Token-group 激活量化在低比特推理下保留细粒度 COD 响应。
+- 双约束联合控制目标敏感裁剪和激活范围校准。
+- 开源 CFRN/ESCNet 的 W4A4 训练后量化流程、脚本和权重。
+
 ## 📦 仓库说明
 
 COD-TDQ 面向伪装目标检测模型的训练后量化。这个 GitHub 仓库主要用于发布可复现实验代码，数据集和大模型权重单独托管。
@@ -25,7 +41,7 @@ cod-tdq/
 ├── model_sources/          # CFRN 与 ESCNet backbone
 ├── quantization/           # COD-TDQ 核心实现
 ├── scripts/                # 量化与推理脚本
-├── docs/index.html         # 项目主页占位
+├── docs/index.html         # 项目主页
 ├── environment.yml
 └── requirements.txt
 ```
