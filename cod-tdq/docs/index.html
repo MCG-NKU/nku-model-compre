@@ -3,155 +3,474 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>COD-TDQ</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #18202a;
-      --muted: #5d6978;
-      --line: #d9dee7;
-      --accent: #0f7b6c;
-      --bg: #f6f7f9;
-      --panel: #ffffff;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--ink);
-      background: var(--bg);
-      line-height: 1.55;
-    }
-    main {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 56px 24px;
-    }
-    header {
-      padding: 44px 0 34px;
-      border-bottom: 1px solid var(--line);
-    }
-    h1 {
-      margin: 0 0 14px;
-      font-size: clamp(34px, 6vw, 64px);
-      line-height: 1.02;
-      letter-spacing: 0;
-    }
-    .subtitle {
-      max-width: 760px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 20px;
-    }
-    .links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 28px;
-    }
-    .links a {
-      color: var(--accent);
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 9px 13px;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    section {
-      padding: 30px 0;
-      border-bottom: 1px solid var(--line);
-    }
-    h2 {
-      margin: 0 0 12px;
-      font-size: 22px;
-    }
-    code {
-      background: #edf1f4;
-      border-radius: 5px;
-      padding: 2px 5px;
-    }
-    .figure {
-      margin: 18px 0 24px;
-    }
-    .figure img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--panel);
-    }
-    .figure figcaption {
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    .highlights {
-      margin: 12px 0 0;
-      padding-left: 20px;
-    }
-    pre {
-      overflow: auto;
-      background: #18202a;
-      color: #eef4f3;
-      border-radius: 8px;
-      padding: 16px;
-    }
-    footer {
-      padding: 28px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-  </style>
+  <meta name="theme-color" content="#f3f1e8">
+  <meta name="description" content="COD-TDQ explains and repairs the activation-driven W4A4 accuracy cliff in camouflaged object detection with token-group dual-constraint quantization.">
+  <meta name="author" content="Tianqi Li, Wenyu Fang, Xin He, Xue Geng, Xu Cheng, Yun Liu">
+  <meta property="og:title" content="COD-TDQ — When W4A4 Breaks Camouflaged Object Detection">
+  <meta property="og:description" content="Why 4-bit activations erase camouflage boundaries—and how token-local quantization brings them back.">
+  <meta property="og:type" content="website">
+  <title>COD-TDQ — When W4A4 Breaks Camouflaged Object Detection</title>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/i18n.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>COD-TDQ</h1>
-      <p class="subtitle">Token-Group Dual-Constraint Activation Quantization for W4A4 camouflaged object detection.</p>
-      <nav class="links" aria-label="Project links">
-        <a href="../README.md">Code</a>
-        <a href="zh/README.md">中文文档</a>
-        <a href="https://arxiv.org/abs/2604.16855">arXiv</a>
-        <a href="zh/COD-TDQ-zh.pdf">中文 PDF</a>
-        <a href="zh/COD-TDQ-zh.tex">中文 TeX</a>
-        <a href="https://huggingface.co/datasets/cod-tdq/cod">Datasets</a>
-        <a href="https://huggingface.co/cod-tdq/cod-tdq">Weights</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="nav-shell">
+      <a class="brand" href="#top" aria-label="COD-TDQ home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>COD–TDQ</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#failure">Failure</a>
+        <a href="#method">Method</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#results">Results</a>
+        <a href="#deployment">Deployment</a>
       </nav>
-    </header>
+      <div class="language-links" aria-label="Language">
+        <a href="./" data-language="en" aria-current="page">EN</a>
+        <span>/</span>
+        <a href="?lang=zh" data-language="zh">中文</a>
+      </div>
+      <a class="nav-paper" href="https://arxiv.org/pdf/2604.16855" target="_blank" rel="noreferrer">Read paper <span aria-hidden="true">↗</span></a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-button>
+        <span class="sr-only">Open navigation</span><i></i><i></i>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobile-menu" aria-label="Mobile navigation" data-mobile-menu hidden>
+      <a href="#failure">Failure</a><a href="#method">Method</a><a href="#evidence">Evidence</a>
+      <a href="#results">Results</a><a href="#deployment">Deployment</a><a href="#citation">Citation</a>
+      <div class="mobile-languages"><a href="./" data-language="en">English</a><a href="?lang=zh" data-language="zh">中文</a></div>
+    </nav>
+  </header>
 
-    <section>
-      <h2>Overview</h2>
-      <figure class="figure">
-        <img src="assets/failure_machnism.png" alt="Failure mechanism of naive W4A4 COD quantization">
-        <figcaption>Naive W4A4 quantization can suppress weak COD activation cues and erase camouflaged targets.</figcaption>
-      </figure>
-      <figure class="figure">
-        <img src="assets/framework.png" alt="COD-TDQ framework">
-        <figcaption>COD-TDQ combines token-group activation quantization with dual constraints for practical low-bit COD inference.</figcaption>
-      </figure>
-      <ul class="highlights">
-        <li>Preserves fine-grained COD responses under W4A4 quantization.</li>
-        <li>Jointly controls target-sensitive clipping and activation range calibration.</li>
-        <li>Provides reproducible CFRN/ESCNet PTQ code, scripts, and released checkpoints.</li>
-      </ul>
+  <main id="main-content">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="shell hero-shell">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Post-training W4A4 for camouflaged object detection</p>
+          <h1 id="hero-title"><span>COD</span><i>–</i><span>TDQ</span></h1>
+          <p class="paper-title">When W4A4 Breaks Camouflaged Object Detection</p>
+          <p class="paper-subtitle">Token-Group Dual-Constraint Activation Quantization</p>
+          <p class="hero-deck">4-bit weights are not the breaking point. <strong>4-bit activations are.</strong> COD-TDQ isolates the token-local failure and preserves the weak boundary evidence that camouflage detectors need.</p>
+
+          <div class="authors" aria-label="Authors">
+            <span>Tianqi Li<sup>1</sup></span>
+            <span>Wenyu Fang<sup>1</sup></span>
+            <span>Xin He<sup>2</sup></span>
+            <span>Xue Geng<sup>3</sup></span>
+            <span>Xu Cheng<sup>2</sup></span>
+            <span>Yun Liu<sup>1,4,5,*</sup></span>
+          </div>
+          <p class="affiliations"><sup>1</sup> Nankai University · <sup>2</sup> Tianjin University of Technology · <sup>3</sup> A*STAR · <sup>4</sup> AAIS, Nankai University · <sup>5</sup> Nankai International Advanced Research Institute, Shenzhen Futian</p>
+
+          <div class="resource-links" aria-label="Project resources">
+            <a class="button primary" href="https://arxiv.org/pdf/2604.16855" target="_blank" rel="noreferrer"><span>Paper</span><small>PDF ↗</small></a>
+            <a class="button" href="https://arxiv.org/abs/2604.16855" target="_blank" rel="noreferrer"><span>arXiv</span><small>v2 ↗</small></a>
+            <a class="button" href="https://github.com/MCG-NKU/nku-model-compre/tree/main/cod-tdq" target="_blank" rel="noreferrer"><span>Code</span><small>GitHub ↗</small></a>
+            <a class="button" href="https://huggingface.co/datasets/cod-tdq/cod" target="_blank" rel="noreferrer"><span>Dataset</span><small>HF ↗</small></a>
+            <a class="button" href="https://huggingface.co/cod-tdq/cod-tdq" target="_blank" rel="noreferrer"><span>Weights</span><small>HF ↗</small></a>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Activation quantization collapse and recovery illustration">
+          <div class="visual-heading"><span>THE W4A4 CLIFF</span><span>CFRN · NC4K · S<sub>α</sub></span></div>
+          <div class="mask-stage" aria-hidden="true">
+            <svg viewBox="0 0 520 310" role="img">
+              <defs>
+                <filter id="rough"><feTurbulence baseFrequency=".018 .055" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter>
+                <pattern id="quant-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="currentColor" stroke-opacity=".11"/></pattern>
+              </defs>
+              <rect width="520" height="310" fill="url(#quant-grid)"/>
+              <path class="mask-ghost" filter="url(#rough)" d="M74 199c31-34 45-81 91-98 39-15 72 10 107 3 37-8 55-53 98-39 30 10 40 48 28 76-12 29-43 42-65 62-26 24-42 64-80 73-39 9-68-23-106-27-34-4-82-14-73-50z"/>
+              <path class="mask-cut" d="M80 201c29-31 44-76 86-91 37-13 68 12 103 5 38-8 55-48 94-36 27 9 37 42 26 68-12 28-39 38-61 58-24 22-41 58-76 66-36 8-64-21-99-26-31-4-80-13-73-44z"/>
+              <g class="zero-pixels">
+                <rect x="121" y="178" width="13" height="13"/><rect x="148" y="150" width="13" height="13"/><rect x="190" y="119" width="13" height="13"/><rect x="232" y="136" width="13" height="13"/><rect x="280" y="121" width="13" height="13"/><rect x="332" y="103" width="13" height="13"/><rect x="367" y="132" width="13" height="13"/><rect x="310" y="198" width="13" height="13"/><rect x="252" y="238" width="13" height="13"/><rect x="179" y="222" width="13" height="13"/>
+              </g>
+            </svg>
+            <div class="visual-note note-failure"><span>shared range</span><b>boundary → 0</b></div>
+            <div class="visual-note note-recovery"><span>token-group ranges</span><b>boundary retained</b></div>
+          </div>
+          <div class="cliff-scale">
+            <div><span>FP32</span><strong>0.888</strong><i style="--level: 100%"></i></div>
+            <div><span>Naive W4A4</span><strong>0.443</strong><i class="failure" style="--level: 49.9%"></i></div>
+            <div><span>COD-TDQ</span><strong>0.837</strong><i class="recovery" style="--level: 94.3%"></i></div>
+          </div>
+          <p class="visual-caption">The mask does not merely soften—it nearly disappears. COD-TDQ restores the signal without retraining.</p>
+        </div>
+      </div>
+      <div class="shell metric-rail" aria-label="Key paper results">
+        <article><strong>41.6 → 14.2<small>%</small></strong><span>zeroed boundary activations</span></article>
+        <article><strong>+11.8–16.1<small> pts</small></strong><span>S<sub>α</sub> over strongest CFRN W4A4 baselines</span></article>
+        <article><strong>1.50<small>×</small></strong><span>measured throughput vs. FP32</span></article>
+        <article><strong>108.19<small> MB</small></strong><span>CFRN deployment artifact</span></article>
+      </div>
     </section>
 
-    <section>
-      <h2>Quick Commands</h2>
-      <pre><code>bash scripts/run_quant.sh --backbone cfrn --mode w4a4
-bash scripts/run_infer.sh --backbone cfrn</code></pre>
+    <section class="section cliff-section" id="failure" aria-labelledby="cliff-title" data-section>
+      <div class="shell split-intro">
+        <div class="section-heading sticky-heading">
+          <p class="section-index">01 / THE FAILURE</p>
+          <h2 id="cliff-title">W4A4 is not a gentle degradation.</h2>
+          <p class="section-lead">Holding 8-bit activations nearly preserves FP32 accuracy. Moving activations to 4 bits causes a task-specific cliff.</p>
+        </div>
+        <div class="cliff-content">
+          <div class="bit-comparison" aria-label="CFRN NC4K bit-width comparison from Paper Table 1">
+            <div class="comparison-head"><span>CFRN · NC4K</span><span>Paper Table 1</span></div>
+            <article><div><b>FP32</b><small>baseline</small></div><strong>.888</strong><span>S<sub>α</sub></span><i style="--bar:100%"></i></article>
+            <article><div><b>W8A8</b><small>naive PTQ</small></div><strong>.887</strong><span>S<sub>α</sub></span><i style="--bar:99.9%"></i></article>
+            <article><div><b>W4A8</b><small>4-bit weights</small></div><strong>.882</strong><span>S<sub>α</sub></span><i style="--bar:99.3%"></i></article>
+            <article class="collapsed"><div><b>W4A4</b><small>4-bit activations</small></div><strong>.443</strong><span>S<sub>α</sub></span><i style="--bar:49.9%"></i></article>
+          </div>
+          <blockquote>Weights can go to 4 bits while the mask survives. The cliff appears when <em>activations</em> do.</blockquote>
+          <p>Across all four CFRN datasets, naive W4A8 averages <strong>0.8776 S<sub>α</sub></strong>, close to FP32 at <strong>0.8864</strong>. Naive W4A4 falls to <strong>0.4448</strong>. This isolates activation precision as the dominant failure factor.</p>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <h2>Resources</h2>
-      <p>The arXiv paper is available as <a href="https://arxiv.org/abs/2604.16855">arXiv:2604.16855</a>. The Chinese version is available as <a href="zh/COD-TDQ-zh.pdf">PDF</a> and <a href="zh/COD-TDQ-zh.tex">TeX</a>. Datasets are hosted at <a href="https://huggingface.co/datasets/cod-tdq/cod">cod-tdq/cod</a>, and CFRN/ESCNet FP32 plus COD-TDQ checkpoints are hosted at <a href="https://huggingface.co/cod-tdq/cod-tdq">cod-tdq/cod-tdq</a>.</p>
+    <section class="section mechanism-section" aria-labelledby="mechanism-title" data-section>
+      <div class="shell">
+        <div class="section-heading centered-heading">
+          <p class="section-index">WHY DOES W4A4 BREAK COD?</p>
+          <h2 id="mechanism-title">A shared range silences the signal COD needs most.</h2>
+          <p>Follow the failure from a background spike to a missing boundary.</p>
+        </div>
+
+        <div class="causal-chain" aria-label="Causal chain of W4A4 failure">
+          <article>
+            <span class="chain-step">01</span>
+            <div class="mechanism-visual" aria-hidden="true">
+              <svg viewBox="0 0 200 116">
+                <path class="axis" d="M18 96H184M18 96V14"/>
+                <g class="background-bars"><path d="M28 96V78M43 96V67M58 96V74M73 96V61M88 96V79M103 96V69M118 96V76M133 96V64M148 96V72"/></g>
+                <path class="spike" d="M163 96V18"/>
+                <circle class="spike-dot" cx="163" cy="18" r="5"/>
+                <path class="callout" d="M163 18L181 9"/>
+              </svg>
+              <span class="visual-tag">background spike</span>
+            </div>
+            <h3>Heavy-tailed background</h3>
+            <p>A few background tokens carry extreme activation spikes.</p>
+          </article>
+          <i class="chain-arrow" aria-hidden="true">→</i>
+          <article>
+            <span class="chain-step">02</span>
+            <div class="mechanism-visual" aria-hidden="true">
+              <svg viewBox="0 0 200 116">
+                <path class="axis" d="M19 77H181"/>
+                <path class="shared-range" d="M24 61V93M24 77H176M176 61V93"/>
+                <g class="small-signals"><circle cx="74" cy="77" r="5"/><circle cx="89" cy="77" r="4"/><circle cx="102" cy="77" r="6"/><circle cx="116" cy="77" r="4"/></g>
+                <circle class="spike-dot" cx="176" cy="77" r="6"/>
+                <path class="callout" d="M176 70L176 32L154 23"/>
+                <text x="17" y="108">−c</text><text x="168" y="108">+c</text>
+              </svg>
+              <span class="visual-tag">one range for all</span>
+            </div>
+            <h3>Shared-range domination</h3>
+            <p>The outlier dictates one clipping radius <em>c</em> for every token.</p>
+          </article>
+          <i class="chain-arrow" aria-hidden="true">→</i>
+          <article>
+            <span class="chain-step">03</span>
+            <div class="mechanism-visual" aria-hidden="true">
+              <svg viewBox="0 0 200 116">
+                <path class="axis" d="M18 86H183"/>
+                <g class="quant-levels"><path d="M27 86V67M51 86V54M75 86V67M99 86V45M123 86V67M147 86V54M171 86V67"/></g>
+                <path class="delta-bracket" d="M75 30V20M75 25H99M99 20V30"/>
+                <text class="delta-text" x="82" y="16">Δ</text>
+                <path class="weak-wave" d="M61 78c9-10 15-11 23 0s15 10 23 0 15-9 23 0"/>
+              </svg>
+              <span class="visual-tag">only 15 signed levels</span>
+            </div>
+            <h3>Coarse 4-bit step</h3>
+            <p>The wider range inflates Δ = c / 7 for every token.</p>
+          </article>
+          <i class="chain-arrow" aria-hidden="true">→</i>
+          <article class="chain-failure">
+            <span class="chain-step">04</span>
+            <div class="mechanism-visual" aria-hidden="true">
+              <svg viewBox="0 0 200 116">
+                <path class="boundary-before" d="M20 86c17-28 28-44 47-46 18-2 24 19 39 16 16-3 23-28 42-23 14 4 19 20 31 31"/>
+                <path class="collapse-arrow" d="M99 62V84M93 78l6 6 6-6"/>
+                <rect class="zero-zone" x="63" y="84" width="72" height="25" rx="2"/>
+                <text class="zero-text" x="95" y="102">0</text>
+                <g class="lost-pixels"><rect x="27" y="94" width="5" height="5"/><rect x="43" y="88" width="5" height="5"/><rect x="153" y="91" width="5" height="5"/><rect x="171" y="98" width="5" height="5"/></g>
+              </svg>
+              <span class="visual-tag">boundary evidence lost</span>
+            </div>
+            <h3>Boundary falls to zero</h3>
+            <p>Responses inside |x| ≤ Δ/2 are rounded to exactly zero.</p>
+          </article>
+        </div>
+
+        <div class="mechanism-bottom">
+          <figure class="paper-figure">
+            <button class="figure-open" type="button" data-lightbox-src="assets/images/failure-mechanism.webp" data-lightbox-alt="Paper Figure 1 showing COD-specific W4A4 failure and mask recovery" aria-label="Open Figure 1 larger">
+              <img src="assets/images/failure-mechanism.webp" width="1404" height="693" alt="Paper Figure 1: radar diagnostics and qualitative mask comparison for FP32, naive W4A4, and COD-TDQ">
+              <span>Expand figure <b aria-hidden="true">↗</b></span>
+            </button>
+            <figcaption><b>Figure 1.</b> On CFRN/NC4K, naive W4A4 widens the normalized clipping range, inflates Δ, and raises zero-bin mass ρ<sub>0</sub>; the target mask collapses with it.</figcaption>
+          </figure>
+          <aside class="diagnostic-key" aria-label="Diagnostic quantities">
+            <p class="aside-label">THREE DIAGNOSTICS</p>
+            <dl>
+              <div><dt>c<sub>g</sub></dt><dd>Global clip radius normalized by tensor dispersion. Larger means a wider-than-typical range.</dd></div>
+              <div><dt>η = Δ / σ</dt><dd>Quantization step relative to local signal dispersion. Larger means locally coarser resolution.</dd></div>
+              <div><dt>ρ<sub>0</sub></dt><dd>Fraction of selected activations rounded to exactly zero.</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
     </section>
 
-    <footer>
-      MCG-NKU · Media Computing Lab, Nankai University · COD-TDQ contact: <a href="https://github.com/litianqi12">litianqi12</a> / 3021210579@qq.com
-    </footer>
+    <section class="section method-section" id="method" aria-labelledby="method-title" data-section>
+      <div class="shell">
+        <div class="method-intro">
+          <div class="section-heading">
+            <p class="section-index">02 / COD-TDQ</p>
+            <h2 id="method-title">Localize the range. Then constrain it.</h2>
+          </div>
+          <p>COD-TDQ is a purely post-training, token-local activation quantizer. Its two components solve different parts of the same collapse loop—and only their combination consistently restores COD masks.</p>
+        </div>
+
+        <div class="web-method" aria-label="Web-native overview of DSTG and DCRP">
+          <div class="method-before">
+            <p>SHARED RANGE</p>
+            <div class="token-ranges" aria-hidden="true"><i style="--r:30%"></i><i style="--r:42%"></i><i class="outlier" style="--r:100%"></i><i style="--r:25%"></i><i style="--r:35%"></i></div>
+            <span>one background token sets Δ for all</span>
+          </div>
+          <i class="method-arrow" aria-hidden="true">→</i>
+          <article class="method-node dstg-node"><span>01</span><b>DSTG</b><small>Direct-Sum Token-Group</small></article>
+          <i class="method-arrow" aria-hidden="true">→</i>
+          <article class="method-node dcrp-node"><span>02</span><b>DCRP</b><small>Dual-Constraint Range Projection</small></article>
+          <i class="method-arrow" aria-hidden="true">→</i>
+          <div class="method-after"><p>W4A4</p><div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>weak structure remains signed</span></div>
+        </div>
+
+        <div class="method-details">
+          <article>
+            <div class="method-number"><span>01</span><i></i></div>
+            <p class="method-kicker">REMOVE CROSS-TOKEN COUPLING</p>
+            <h3>Direct-Sum Token-Group</h3>
+            <p>DSTG partitions each token vector into fixed-size channel groups and gives every group its own activation range. A heavy-tailed background group can no longer dictate the resolution used by unrelated boundary groups.</p>
+            <div class="mini-equation"><i>x</i> = <span>⊕</span><sub>k</sub> <i>x</i><sub>k</sub><small>group size g = 32 in all reported experiments</small></div>
+          </article>
+          <article>
+            <div class="method-number"><span>02</span><i></i></div>
+            <p class="method-kicker">KEEP EACH GROUP STABLE</p>
+            <h3>Dual-Constraint Range Projection</h3>
+            <p>DSTG removes interference between groups, but a single group can still be heavy-tailed. DCRP projects its clipping radius against two explicit stability bounds.</p>
+            <div class="constraint-list">
+              <div><span>C1</span><p><b>η<sub>k</sub> = Δ<sub>k</sub> / σ<sub>k</sub> ≤ τ</b><small>Bound step size relative to group dispersion.</small></p></div>
+              <div><span>C2</span><p><b>ρ<sub>0,k</sub> ≤ zr</b><small>Bound the fraction that collapses into zero.</small></p></div>
+            </div>
+          </article>
+        </div>
+
+        <figure class="paper-figure framework-figure">
+          <button class="figure-open" type="button" data-lightbox-src="assets/images/cod-tdq-framework.webp" data-lightbox-alt="COD-TDQ framework with DSTG, DCRP and INT4 quantization" aria-label="Open COD-TDQ framework larger">
+            <img src="assets/images/cod-tdq-framework.webp" width="2400" height="962" alt="Paper method overview: token extraction from Transformer layers, DSTG grouping, DCRP constraints, and INT4 quantization">
+            <span>Expand figure <b aria-hidden="true">↗</b></span>
+          </button>
+          <figcaption><b>Method overview.</b> COD-TDQ applies token-group range selection before uniform signed W4A4 quantization. The projection uses one shared setting across datasets and both backbones: g = 32, τ = 1.0, zr = 0.2.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section evidence-section" id="evidence" aria-labelledby="evidence-title" data-section>
+      <div class="shell">
+        <div class="evidence-intro">
+          <div class="section-heading">
+            <p class="section-index">03 / MECHANISM EVIDENCE</p>
+            <h2 id="evidence-title">The diagnostics move in the predicted direction.</h2>
+          </div>
+          <p>Two paper figures test the mechanism directly: DSTG reduces scale interference and boundary zeroing; DCRP reduces violations of both stability bounds.</p>
+        </div>
+        <div class="evidence-grid">
+          <figure class="paper-figure evidence-large">
+            <div class="figure-meta"><span>FIG. 02</span><span>DSTG / RANGE INTERFERENCE</span></div>
+            <button class="figure-open" type="button" data-lightbox-src="assets/images/dstg-diagnostics.webp" data-lightbox-alt="DSTG diagnostics showing token range disparity and boundary activations" aria-label="Open DSTG diagnostics larger">
+              <img src="assets/images/dstg-diagnostics.webp" width="2200" height="1464" alt="Token-wise range visualization and boundary activation scatter before and after COD-TDQ">
+              <span>Expand figure <b aria-hidden="true">↗</b></span>
+            </button>
+            <figcaption>Token-group scaling suppresses background-driven range inflation. The fraction of zeroed boundary activations falls from <strong>41.6%</strong> under naive W4A4 to <strong>14.2%</strong> with COD-TDQ.</figcaption>
+          </figure>
+          <figure class="paper-figure evidence-wide">
+            <div class="figure-meta"><span>FIG. 03</span><span>DCRP / CONSTRAINT VIOLATIONS</span></div>
+            <button class="figure-open" type="button" data-lightbox-src="assets/images/dcrp-diagnostics.webp" data-lightbox-alt="DCRP diagnostics for step-to-dispersion and zero-bin mass constraints" aria-label="Open DCRP diagnostics larger">
+              <img src="assets/images/dcrp-diagnostics.webp" width="2400" height="656" alt="Distributions and constraint regions for eta and zero-bin mass before and after DCRP">
+              <span>Expand figure <b aria-hidden="true">↗</b></span>
+            </button>
+            <figcaption>Groups exceeding C1 drop from <strong>72.60% to 0.00%</strong>. Groups with pre-projection ρ<sub>0</sub> above zr drop from <strong>98.36% to 20.87%</strong> under COD-TDQ statistics.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section results-section" id="results" aria-labelledby="results-title" data-section>
+      <div class="shell">
+        <div class="results-intro">
+          <div class="section-heading">
+            <p class="section-index">04 / QUANTITATIVE RESULTS</p>
+            <h2 id="results-title">Recovery holds across models and datasets.</h2>
+          </div>
+          <p>All rows below use the paper's common evaluation pipeline. COD-TDQ and PTQ baselines are W4A4; FP32 is shown as a reference. S<sub>α</sub> is higher-better, MAE is lower-better.</p>
+        </div>
+
+        <div class="model-tabs" role="tablist" aria-label="Choose backbone results">
+          <button type="button" role="tab" aria-selected="true" aria-controls="cfrn-panel" id="cfrn-tab" data-tab="cfrn-panel">CFRN <span>Swin-based</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="escnet-panel" id="escnet-tab" data-tab="escnet-panel" tabindex="-1">ESCNet <span>PVT-style</span></button>
+        </div>
+
+        <div class="result-panel" id="cfrn-panel" role="tabpanel" aria-labelledby="cfrn-tab" data-panel>
+          <div class="table-scroll" tabindex="0" aria-label="Scrollable CFRN result table">
+            <table>
+              <caption>CFRN results from main paper Table 2</caption>
+              <thead><tr><th rowspan="2">Method</th><th colspan="2">CAMO</th><th colspan="2">CHAMELEON</th><th colspan="2">COD10K</th><th colspan="2">NC4K</th></tr><tr><th>S<sub>α</sub></th><th>MAE</th><th>S<sub>α</sub></th><th>MAE</th><th>S<sub>α</sub></th><th>MAE</th><th>S<sub>α</sub></th><th>MAE</th></tr></thead>
+              <tbody>
+                <tr><th>FP32 <small>reference</small></th><td>.876</td><td>.042</td><td>.912</td><td>.019</td><td>.870</td><td>.022</td><td>.888</td><td>.030</td></tr>
+                <tr class="failure-row"><th>Naive W4A4</th><td>.418</td><td>.182</td><td>.447</td><td>.141</td><td>.471</td><td>.093</td><td>.443</td><td>.151</td></tr>
+                <tr><th>RepQ-ViT <small>strongest S<sub>α</sub> baseline</small></th><td>.676</td><td>.099</td><td>.701</td><td>.067</td><td>.676</td><td>.062</td><td>.718</td><td>.072</td></tr>
+                <tr class="ours-row"><th><span></span> COD-TDQ</th><td>.813</td><td>.070</td><td>.862</td><td>.040</td><td>.802</td><td>.038</td><td>.837</td><td>.052</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">COD-TDQ improves S<sub>α</sub> by 11.8–16.1 points over the strongest CFRN W4A4 baseline on each dataset. Full five-metric results and all baselines are in the paper.</p>
+        </div>
+
+        <div class="result-panel" id="escnet-panel" role="tabpanel" aria-labelledby="escnet-tab" data-panel hidden>
+          <div class="table-scroll" tabindex="0" aria-label="Scrollable ESCNet result table">
+            <table>
+              <caption>ESCNet results from supplementary Table S2</caption>
+              <thead><tr><th rowspan="2">Method</th><th colspan="2">CAMO</th><th colspan="2">CHAMELEON</th><th colspan="2">COD10K</th><th colspan="2">NC4K</th></tr><tr><th>S<sub>α</sub></th><th>MAE</th><th>S<sub>α</sub></th><th>MAE</th><th>S<sub>α</sub></th><th>MAE</th><th>S<sub>α</sub></th><th>MAE</th></tr></thead>
+              <tbody>
+                <tr><th>FP32 <small>reference</small></th><td>.8755</td><td>.0408</td><td>.8985</td><td>.0226</td><td>.8734</td><td>.0204</td><td>.8929</td><td>.0278</td></tr>
+                <tr class="failure-row"><th>Naive W4A4</th><td>.4680</td><td>.1687</td><td>.4505</td><td>.1400</td><td>.5455</td><td>.0808</td><td>.5762</td><td>.1201</td></tr>
+                <tr><th>RepQ-ViT <small>strong baseline</small></th><td>.7707</td><td>.0786</td><td>.8006</td><td>.0467</td><td>.7755</td><td>.0422</td><td>.8182</td><td>.0515</td></tr>
+                <tr class="ours-row"><th><span></span> COD-TDQ</th><td>.8528</td><td>.0502</td><td>.8899</td><td>.0234</td><td>.8539</td><td>.0245</td><td>.8813</td><td>.0312</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">COD-TDQ restores ESCNet to near-FP32 W4A4 accuracy on all four benchmarks; numbers are reported at full precision in supplementary Table S2.</p>
+        </div>
+
+        <div class="ablation-callout">
+          <div><p class="section-index">COMPONENT CHECK · NC4K</p><h3>Neither component tells the whole story alone.</h3></div>
+          <div class="ablation-bars" aria-label="CFRN ablation S alpha scores">
+            <p><span>Naive W4A4</span><i><b style="--w:52.9%"></b></i><strong>.443</strong></p>
+            <p><span>DSTG only</span><i><b style="--w:53.9%"></b></i><strong>.451</strong></p>
+            <p><span>DCRP only</span><i><b style="--w:52.0%"></b></i><strong>.435</strong></p>
+            <p class="active"><span>DSTG + DCRP</span><i><b style="--w:100%"></b></i><strong>.837</strong></p>
+          </div>
+          <p>On CFRN, local ranges alone remain vulnerable to heavy tails inside each group; projection alone cannot remove cross-token coupling everywhere. Together they recover the mask.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section qualitative-section" aria-labelledby="qualitative-title" data-section>
+      <div class="shell">
+        <div class="qualitative-intro">
+          <div class="section-heading">
+            <p class="section-index">05 / QUALITATIVE RESULTS</p>
+            <h2 id="qualitative-title">What the numbers mean: the object comes back.</h2>
+          </div>
+          <p>Weak contours, textured backgrounds, and low-contrast regions expose the failure most clearly. COD-TDQ tracks FP32 structure where naive W4A4 becomes fragmented or nearly blank.</p>
+        </div>
+        <figure class="paper-figure qualitative-figure">
+          <div class="figure-meta"><span>MAIN PAPER QUALITATIVE</span><span>CFRN + ESCNET</span></div>
+          <button class="figure-open" type="button" data-lightbox-src="assets/images/qualitative-comparison.webp" data-lightbox-alt="Qualitative masks comparing COD-TDQ, FP32, naive W4A4 and PTQ baselines" aria-label="Open qualitative comparison larger">
+            <img src="assets/images/qualitative-comparison.webp" width="1488" height="864" alt="Three challenging camouflaged scenes with ground truth and predictions from COD-TDQ, FP32, naive W4A4, RepQ-ViT, IGQ-ViT and PTQ4SAM">
+            <span>Inspect masks <b aria-hidden="true">↗</b></span>
+          </button>
+          <figcaption>Each example uses two rows for CFRN and ESCNet. COD-TDQ retains thin structure and complete foreground regions; naive W4A4 frequently produces sparse fragments.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section deployment-section" id="deployment" aria-labelledby="deployment-title" data-section>
+      <div class="shell deployment-shell">
+        <div class="deployment-copy">
+          <p class="section-index">06 / MEASURED DEPLOYMENT</p>
+          <h2 id="deployment-title">Accuracy recovery does not erase the low-bit gain.</h2>
+          <p>The paper benchmarks end-to-end CFRN inference on one NVIDIA RTX 4090 at 384 × 384, batch size 4, using the released Triton-based quantized path.</p>
+          <div class="deployment-spec"><span>1× RTX 4090</span><span>384² input</span><span>batch 4</span><span>CFRN</span></div>
+          <aside class="scope-note"><b>Deployment scope</b><p>This is measured software-path performance, not a claim of fully native end-to-end INT4 execution. Packed INT4 weights are dequantized on the fly and supported operators execute in the selected floating compute dtype; the Triton path covers 69.73% of quantized operators.</p></aside>
+        </div>
+        <div class="deployment-metrics">
+          <article class="metric-feature"><span>THROUGHPUT</span><strong>44.21</strong><small>images / second</small><p><b>1.50×</b> vs. FP32</p></article>
+          <article><span>LATENCY</span><strong>22.61</strong><small>ms / image</small></article>
+          <article><span>ARTIFACT</span><strong>108.19</strong><small>MB</small><p>FP32: 775.40 MB</p></article>
+          <article><span>PEAK GPU MEMORY</span><strong>834.92</strong><small>MB</small><p>FP32: 1421.31 MB</p></article>
+        </div>
+      </div>
+      <div class="shell runtime-table">
+        <div class="table-scroll" tabindex="0" aria-label="Scrollable runtime comparison table">
+          <table>
+            <caption>CFRN runtime efficiency from main paper Table 5</caption>
+            <thead><tr><th>Method</th><th>Weight / artifact ↓</th><th>FPS ↑</th><th>Latency ↓</th><th>Peak memory ↓</th></tr></thead>
+            <tbody><tr><th>FP32</th><td>775.40 MB</td><td>29.40</td><td>34.02 ms/img</td><td>1421.31 MB</td></tr><tr><th>Naive W4A4</th><td>108.30 MB</td><td>43.95</td><td>22.75 ms/img</td><td>843.30 MB</td></tr><tr><th>RepQ-ViT</th><td>108.15 MB</td><td>44.18</td><td>22.64 ms/img</td><td>844.67 MB</td></tr><tr class="ours-row"><th><span></span> COD-TDQ</th><td>108.19 MB</td><td>44.21</td><td>22.61 ms/img</td><td>834.92 MB</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section abstract-section" aria-labelledby="abstract-title" data-section>
+      <div class="shell abstract-layout">
+        <div class="section-heading"><p class="section-index">07 / ABSTRACT</p><h2 id="abstract-title">The paper, in brief.</h2></div>
+        <div>
+          <p class="abstract-lead">Camouflaged object detection depends on evidence that aggressive activation quantization is unusually likely to erase.</p>
+          <p>COD-TDQ diagnoses a task-specific W4A4 cliff: heavy-tailed background tokens dominate a shared activation range, enlarge the quantization step, and push weak but structured boundary cues into the zero bin. Direct-Sum Token-Group scaling removes cross-token range domination; Dual-Constraint Range Projection bounds the step-to-dispersion ratio and zero-bin mass within each group. Across CAMO, CHAMELEON, COD10K, and NC4K with CFRN and ESCNet, the method improves W4A4 accuracy without retraining.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section citation-section" id="citation" aria-labelledby="citation-title" data-section>
+      <div class="shell citation-layout">
+        <div class="section-heading">
+          <p class="section-index">08 / CITATION & RESOURCES</p>
+          <h2 id="citation-title">Build on COD-TDQ.</h2>
+          <p>Paper, code, datasets, released FP32 and quantized checkpoints, plus Chinese documentation are publicly linked below.</p>
+          <div class="resource-list">
+            <a href="https://arxiv.org/abs/2604.16855" target="_blank" rel="noreferrer"><span>Paper / arXiv v2</span><b>↗</b></a>
+            <a href="https://github.com/MCG-NKU/nku-model-compre/tree/main/cod-tdq" target="_blank" rel="noreferrer"><span>Code / GitHub</span><b>↗</b></a>
+            <a href="https://huggingface.co/datasets/cod-tdq/cod" target="_blank" rel="noreferrer"><span>COD datasets / Hugging Face</span><b>↗</b></a>
+            <a href="https://huggingface.co/cod-tdq/cod-tdq" target="_blank" rel="noreferrer"><span>Model weights / Hugging Face</span><b>↗</b></a>
+            <a href="zh/README.md"><span>Chinese documentation</span><b>→</b></a>
+            <a href="zh/COD-TDQ-zh.pdf"><span>Chinese paper PDF</span><b>→</b></a>
+          </div>
+        </div>
+        <div class="bibtex-card">
+          <div class="bibtex-toolbar"><span>REPOSITORY BIBTEX</span><button type="button" data-copy-bib aria-live="polite">Copy</button></div>
+          <pre><code id="bibtex">@inproceedings{li2026codtdq,
+  title={When W4A4 Breaks Camouflaged Object Detection:
+         Token-Group Dual-Constraint Activation Quantization},
+  author={Li, Tianqi and Fang, Wenyu and He, Xin and
+          Geng, Xue and Cheng, Xu and Liu, Yun},
+  booktitle={Proceedings of the European Conference
+             on Computer Vision},
+  year={2026}
+}</code></pre>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="shell footer-shell">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>COD–TDQ</span></a>
+      <p>VCIP · College of Computer Science · Nankai University</p>
+      <p>Scientific figures © the authors · arXiv:2604.16855</p>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" data-lightbox aria-label="Expanded paper figure">
+    <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close figure">×</button>
+    <div><img alt="" data-lightbox-image><p>Scroll or pinch to inspect the full-resolution figure.</p></div>
+  </dialog>
 </body>
 </html>
