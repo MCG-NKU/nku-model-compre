@@ -4,9 +4,13 @@ Official code for **When W4A4 Breaks Camouflaged Object Detection: Token-Group D
 
 COD-TDQ is a post-training quantization toolkit for camouflaged object detection (COD). This repository is the code release for the paper: it keeps the CFRN and ESCNet backbones, quantization/inference scripts, and the core Token-Group Dual-Constraint Quantization implementation used for W4A4/W4A8/W8A8 experiments.
 
+> ### 🌐 [Explore the COD-TDQ Project Page →](https://litianqi12.github.io/cod-tdq/)
+>
+> Understand the W4A4 accuracy cliff, inspect the failure mechanism, compare DSTG and DCRP, and explore the paper's results visually.
+
 ## 🔗 Links
 
-- Project page: [litianqi12.github.io/cod-tdq](https://litianqi12.github.io/cod-tdq/)
+- **Project page: [litianqi12.github.io/cod-tdq →](https://litianqi12.github.io/cod-tdq/)**
 - arXiv: [arXiv:2604.16855](https://arxiv.org/abs/2604.16855) ([PDF](https://arxiv.org/pdf/2604.16855))
 - ECCV official page: [Coming Soon]
 - Chinese paper: [PDF](./docs/zh/COD-TDQ-zh.pdf) / [TeX](./docs/zh/COD-TDQ-zh.tex)

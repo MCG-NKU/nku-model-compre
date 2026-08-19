@@ -4,15 +4,19 @@ Official repository for model compression research projects from the Media Compu
 
 This repository collects open-source projects on neural network compression, quantization, pruning, efficient inference, and deployment-oriented model optimization from MCG-NKU.
 
+> ### 🌐 [Explore the COD-TDQ Project Page →](https://litianqi12.github.io/cod-tdq/)
+>
+> A visual introduction to the W4A4 failure mechanism, DSTG and DCRP, quantitative and qualitative results, and measured deployment performance.
+
 ## 📦 Repository Notes
 
 This is a code-first collection. Each project keeps its research implementation here, while dedicated project pages present the paper, results, datasets, and released checkpoints.
 
 ## 🚀 Projects
 
-| Folders | Publications | Venues |
-| --- | --- | --- |
-| [cod-tdq](./cod-tdq) | [When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization](https://arxiv.org/abs/2604.16855) · [Project Page](https://litianqi12.github.io/cod-tdq/) | ECCV 2026 |
+| Project | Publication | Project Page | Venue |
+| --- | --- | --- | --- |
+| [COD-TDQ code](./cod-tdq) | [When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization](https://arxiv.org/abs/2604.16855) | **[🌐 Open Website →](https://litianqi12.github.io/cod-tdq/)** | ECCV 2026 |
 
 ## 📚 Citations
 

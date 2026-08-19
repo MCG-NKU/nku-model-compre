@@ -4,6 +4,10 @@
 
 中文论文：[PDF](./COD-TDQ-zh.pdf) / [TeX](./COD-TDQ-zh.tex)
 
+> ### 🌐 [访问 COD-TDQ 项目主页 →](https://litianqi12.github.io/cod-tdq/)
+>
+> 通过交互式科研叙事了解 W4A4 性能断崖、失效机制、DSTG、DCRP、实验结果与部署表现。
+
 ## ✨ 工作亮点
 
 <p align="center">
@@ -204,7 +208,7 @@ bash scripts/run_infer.sh --backbone escnet --dry-run
 
 - 新 backbone：添加到 `model_sources/<name>/`。
 - 新模型量化入口：添加到 `quantization/<name>/` 和 `scripts/`。
-- 项目主页：编辑 `docs/index.html`。
+- 项目主页：[访问线上网站](https://litianqi12.github.io/cod-tdq/)；网页源码位于 `docs/index.html`。
 - ECCV 官方页发布后更新根 README 与本文件。
 
 ## 📚 引用
