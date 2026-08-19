@@ -6,7 +6,7 @@ COD-TDQ is a post-training quantization toolkit for camouflaged object detection
 
 ## 🔗 Links
 
-- Project page: [docs/index.html](./docs/index.html)
+- Project page: [litianqi12.github.io/cod-tdq](https://litianqi12.github.io/cod-tdq/)
 - arXiv: [arXiv:2604.16855](https://arxiv.org/abs/2604.16855) ([PDF](https://arxiv.org/pdf/2604.16855))
 - ECCV official page: [Coming Soon]
 - Chinese paper: [PDF](./docs/zh/COD-TDQ-zh.pdf) / [TeX](./docs/zh/COD-TDQ-zh.tex)
@@ -50,7 +50,7 @@ cod-tdq/
 │   ├── cfrn/main/
 │   └── escnet/main/
 ├── docs/
-│   ├── index.html                  # lightweight project page
+│   ├── index.html                  # publication project page
 │   └── zh/README.md                # Chinese documentation
 ├── model_sources/
 │   ├── cfrn/                       # CFRN backbone

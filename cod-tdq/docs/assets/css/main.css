@@ -329,7 +329,7 @@ tbody td { font-family: var(--mono); font-size: 13px; }
 .bibtex-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid #50594e; color: #9ca899; font-size: 9px; font-weight: 800; letter-spacing: .1em; }
 .bibtex-toolbar button { padding: 5px 10px; border: 1px solid #647061; color: #e5e9e1; background: transparent; font-size: 9px; font-weight: 800; cursor: pointer; text-transform: uppercase; }
 .bibtex-toolbar button:hover { color: #20251f; background: #e5e9e1; }
-.bibtex-card pre { margin: 0; padding: 24px; overflow-x: auto; white-space: pre-wrap; word-break: normal; }
+.bibtex-card pre { margin: 0; padding: 24px; overflow-x: auto; white-space: pre; word-break: normal; }
 .bibtex-card code { font-family: var(--mono); font-size: 11px; line-height: 1.75; }
 
 footer { padding: 36px 0; }

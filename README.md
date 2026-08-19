@@ -6,13 +6,13 @@ This repository collects open-source projects on neural network compression, qua
 
 ## 📦 Repository Notes
 
-This is a code-first collection. Each project keeps source code and lightweight docs in GitHub, while datasets and model checkpoints are linked from the corresponding project page.
+This is a code-first collection. Each project keeps its research implementation here, while dedicated project pages present the paper, results, datasets, and released checkpoints.
 
 ## 🚀 Projects
 
 | Folders | Publications | Venues |
 | --- | --- | --- |
-| [cod-tdq](./cod-tdq) | [When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization](https://arxiv.org/abs/2604.16855) | ECCV 2026 |
+| [cod-tdq](./cod-tdq) | [When W4A4 Breaks Camouflaged Object Detection: Token-Group Dual-Constraint Activation Quantization](https://arxiv.org/abs/2604.16855) · [Project Page](https://litianqi12.github.io/cod-tdq/) | ECCV 2026 |
 
 ## 📚 Citations
 
