@@ -35,4 +35,4 @@ If this repository is helpful, please consider giving it a star. If this project
 
 This repository is maintained by the Media Computing Lab, Nankai University. New model compression projects will be added as independent subdirectories.
 
-COD-TDQ contact: [litianqi12](https://github.com/litianqi12) (<3021210579@qq.com>).
+COD-TDQ contact: [litianqi12](https://github.com/litianqi12) (<tianqili@mail.nankai.edu.cn>).
